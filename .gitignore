@@ -115,4 +115,6 @@ dmypy.json
 .pyre/
 
 # Aggiunta 
-./dataset/*
+dataset/*
+dataset/
+*.pt
