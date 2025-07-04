@@ -1,6 +1,7 @@
 # Ui Yolo Dataset
 
-
+## cose da fare
+- [ ] capire se uint8 o uint16
 
 ## Getting started
 
