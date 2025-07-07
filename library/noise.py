@@ -8,15 +8,15 @@ def add_gaussian_noise(image : cv2.typing.MatLike, mean=0, std_dev=25):
     Questa funzione aggiunge il rumore gaussiano all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
 
-    :param image: l'immagine a cui applicare il rumore sottoforma di matrice.
+    :param image: l'immagine a cui applicare il rumore sotto forma di matrice.
     :param mean: media della distribuzione normale.
-    :param std_dev: standard di deviazione della distribuzione normale.
+    :param std_dev: standard di deviazione della distribuzione normale, deve essere > 0.
     :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore gaussiano.
     """
 
     # controllo sulla deviazione
     # standard
-    if std_dev < 0:
+    if std_dev <= 0:
         raise ValueError("la deviazione standard deve essere maggiore di 0")
 
     # l'immagine viene convertita in float e normalizzata
@@ -44,7 +44,7 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, am
     Questa funzione aggiunge il rumore salt & pepper all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
 
-    :param image: l'immagine a cui applicare il rumore sottoforma di matrice.
+    :param image: l'immagine a cui applicare il rumore sotto forma di matrice.
     :param amount: la quantità di rumore salt & pepper da aggiungere all'immagine
     :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore salt & pepper.
     """
@@ -83,6 +83,7 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, am
 
     return noisy_image
 
+'''
 # PATH = '../dataset/BrainTumor/BrainTumorYolov11/train/images/1900_jpg.rf.4614348abb6afdf6a82c3165bb25f7eb.jpg'
 PATH = "/home/gabriele/Pictures/brain.jpg"
 original_image = cv2.imread(PATH)
@@ -99,3 +100,4 @@ cv2.imshow("Noisy Image salt and pepper", noisy_sp_image)
 cv2.imshow("Noisy Image gauss", noisy_gs_image)
 cv2.waitKey(0)
 cv2.destroyAllWindows()
+'''
