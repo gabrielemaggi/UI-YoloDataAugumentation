@@ -39,13 +39,13 @@ def add_gaussian_noise(image : cv2.typing.MatLike, mean=0, std_dev=25):
 
     return noisy_image
 
-def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, amount=0.04):
+def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount=0.04):
     """
     Questa funzione aggiunge il rumore salt & pepper all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
 
     :param image: l'immagine a cui applicare il rumore sotto forma di matrice.
-    :param amount: la quantità di rumore salt & pepper da aggiungere all'immagine
+    :param amount: la percentuale di rumore salt & pepper da aggiungere all'immagine
     :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore salt & pepper.
     """
 
@@ -54,13 +54,12 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, am
 
     # calcolo il numero di pixel che conterranno rumore
     # salt e rumore pepper
-    num_salt = np.ceil(amount * image.size * salt_vs_pepper).astype(int)
-    num_pepper = np.ceil(amount * image.size * (1.0 - salt_vs_pepper)).astype(int)
+    num_noise = np.ceil(amount * image.size * 0.5).astype(int)
 
 
     # aggiungiamo il rumore ai pixel randomicamente
     # nella dimensione dell'immagine
-    for _ in range(num_salt):
+    for _ in range(num_noise):
         i = random.randint(0, image.shape[0] - 1)
         j = random.randint(0, image.shape[1] - 1)
 
@@ -73,7 +72,7 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, am
 
     # speculare a quanto fatto per i pixel salt ma
     # questa volta genera i pepper
-    for _ in range(num_pepper):
+    for _ in range(num_noise):
         i = random.randint(0, image.shape[0] - 1)
         j = random.randint(0, image.shape[1] - 1)
         if image.ndim == 3:  
@@ -83,21 +82,4 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, salt_vs_pepper=0.5, am
 
     return noisy_image
 
-'''
-# PATH = '../dataset/BrainTumor/BrainTumorYolov11/train/images/1900_jpg.rf.4614348abb6afdf6a82c3165bb25f7eb.jpg'
-PATH = "/home/gabriele/Pictures/brain.jpg"
-original_image = cv2.imread(PATH)
-# original_image = cv2.cvtColor(original_image, cv2.COLOR_BGR2GRAY)
 
-if original_image is None:
-    raise Exception("Image not loaded properly. Check the file path.")
- 
-noisy_sp_image = add_salt_and_pepper_noise(original_image, 0.5, 0.04)
-noisy_gs_image = add_gaussian_noise(original_image, 0, 100)
- 
-cv2.imshow("Original Image", original_image)
-cv2.imshow("Noisy Image salt and pepper", noisy_sp_image)
-cv2.imshow("Noisy Image gauss", noisy_gs_image)
-cv2.waitKey(0)
-cv2.destroyAllWindows()
-'''
