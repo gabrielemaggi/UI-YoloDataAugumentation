@@ -5,7 +5,7 @@ image = cv2.imread('dataset/BrainTumor/BrainTumorYolov11/test/images/30_jpg.rf.e
 
 print(type(image))
 
-noisy_image = noise.add_salt_and_pepper_noise(image, 0.001)
+noisy_image = noise.add_salt_and_pepper_noise(image, 1)
 gn_image = noise.add_gaussian_noise(noisy_image)
 
 cv2.imshow('standard', image)

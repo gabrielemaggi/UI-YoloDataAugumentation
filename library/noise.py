@@ -39,7 +39,7 @@ def add_gaussian_noise(image : cv2.typing.MatLike, mean=0, std_dev=25):
 
     return noisy_image
 
-def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount=0.04):
+def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount=0.4):
     """
     Questa funzione aggiunge il rumore salt & pepper all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
@@ -49,13 +49,12 @@ def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount=0.04):
     :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore salt & pepper.
     """
 
-
+    amount = amount/100
     noisy_image = np.copy(image)
 
     # calcolo il numero di pixel che conterranno rumore
     # salt e rumore pepper
     num_noise = np.ceil(amount * image.size * 0.5).astype(int)
-
 
     # aggiungiamo il rumore ai pixel randomicamente
     # nella dimensione dell'immagine
