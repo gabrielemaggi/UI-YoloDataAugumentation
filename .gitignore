@@ -120,3 +120,4 @@ dataset/
 *.pt
 .idea/
 prova.py
+/preview/
