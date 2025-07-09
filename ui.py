@@ -79,59 +79,40 @@ if "show_selector" not in st.session_state:
 ############# Colonna Destra ################
 #############################################
 #############################################
-
-
 # viene creato un container di tipo empty
 # che può essere rinizializzato ogni volta
 # che viene eseguito un suo metodo.
-
-
 # viene creato un container che al suo interno contiene
 # il testo output e un button per andare ad applicare
 # il disturbo alle immagini del dataset.
-
-def generate_noisy_image(noise_list, column):
+def generate_noisy_image(noise_list, ph):
     noisy_file = cv2.imread(st.session_state.noisy_img)
-
     for noise in noise_list:
-
         if noise.typology == 'gaussian':
-
             std = noise.values[0]
             noisy_file = add_gaussian_noise(noisy_file, mean=0, std_dev=std)
-
         if noise.typology == 'salt_pepper':
-
             amount = noise.values[0]
             noisy_file = add_salt_and_pepper_noise(noisy_file, amount=amount)
-
-
-    placeholder = column.empty()
-
-    with placeholder:
-        column.image(noisy_file, caption="noisy image", width=320)
+    ph.image(noisy_file, caption="noisy image")
 
 with st.container():
-
     col1, col2 = st.columns(2)
-
     st.markdown("### Preview")
+    processed_image = col2.empty()
     preview_button = st.button("get preview", use_container_width=True)
 
-
-
     if preview_button:
-
         print(st.session_state.noise_data_list)
-        generate_noisy_image(st.session_state.noise_data_list, col2)
-
+        generate_noisy_image(st.session_state.noise_data_list, processed_image)
+        st.balloons()
         # dopo aver premuto il pulsante viene generato un
         # messaggio di success che avverte l'utente della
         # corretta esecuzione.
         st.success("Tutte le funzioni sono state eseguite!")
-
         # aggiungo la preview con il componente di github
         # devo salvare anche l'immagine che devo presentare.
+
 
 
 
@@ -185,12 +166,11 @@ with st.sidebar:
             # nella colonna di destra.
             else:
                 st.subheader("Immagini Caricate:")
-
                 if len(image_files) > 0:
                     img_file = image_files[0]
                     st.session_state.noisy_img = image_files[0]
-                    col1.image(img_file, caption=os.path.basename(img_file), width=320)
-                    col2.image(st.session_state.noisy_img, caption="noisy image", width=320)
+                    col1.image(img_file, caption=os.path.basename(img_file))
+                    # col2.image(st.session_state.noisy_img, caption="noisy image", width=320)
 
 
     # container nella sidebar che contiene lo
@@ -200,12 +180,9 @@ with st.sidebar:
     with st.container(border=True):
         st.markdown("### Seleziona Percentuale di disturbo")
         percentage_dataset_disturb = st.slider("Select a range of values", 0.0, 100.0, step=0.5)
-
-        # mostra il valore selezionato con lo slider
         st.write("Values:", percentage_dataset_disturb)
 
-    # container che permette di selezionare i
-    # disturbi
+    # container che permette di selezionare i disturbi
     with st.container():
 
         st.session_state.noise_data_list = []
@@ -234,7 +211,6 @@ with st.sidebar:
             st.markdown("### Gaussian Noise")
             st.slider("Percentuale di applicazione", 0.0, 100.0, step=0.5, key="gs_pa")
             gn_std = st.slider("Deviazione standard", 0.0, 100.0, step=0.1, key="gs_std")
-
             gaussian_noise_data = NoiseData("gaussian", [gn_std])
             st.session_state.noise_data_list.append(gaussian_noise_data)
 
@@ -250,7 +226,6 @@ with st.sidebar:
 
             salt_and_pepper_noise_data = NoiseData("salt_pepper", [sp_amt])
             st.session_state.noise_data_list.append(salt_and_pepper_noise_data)
-
             print(st.session_state.noise_data_list)
 
 
