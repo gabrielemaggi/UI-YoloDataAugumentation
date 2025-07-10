@@ -55,7 +55,11 @@ class Services:
 
         for image_path in selected_images:
             image = self.__read_file(image_path)
+            # Lightness
 
+            # Blur
+
+            # Noise
             for noise in noise_data_list:
                 if noise.typology == "gaussian":
                     std_rand = random.uniform(0, noise.values[0])
@@ -64,5 +68,7 @@ class Services:
                     image = add_gaussian_noise(image, std_dev=std_rand)
 
             self.__save_image(image, os.path.basename(image_path))
+
+            # Geometric
 
 
