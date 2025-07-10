@@ -119,5 +119,5 @@ dataset/*
 dataset/
 *.pt
 .idea/
-prova.py
+/prova.py
 /preview/

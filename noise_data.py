@@ -1,5 +1,4 @@
 class NoiseData:
-
     def __init__(self, typology: str, values: list):
         self.typology = typology
         self.values = values

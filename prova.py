@@ -5,7 +5,24 @@ import library.ligthness as ligth
 import matplotlib.pyplot as plt
 import numpy as np
 
-image = cv2.imread('dataset/BrainTumor/BrainTumorYolov11/test/images/30_jpg.rf.ed67030833ab55428267e6f9c38cc730.jpg')
+from noise_data import NoiseData
+from services import Services
+# from ui import input_path
+from glob import glob
+import os
+
+input_path = 'dataset/BrainTumor/BrainTumorYolov11/train/images/'
+ext = '*.jpg'
+image_list = []
+image_list.extend(glob(os.path.join(input_path, ext)))
+
+
+noise_data = [NoiseData("gaussian", [35])]
+s = Services(image_list, 'dataset/Distorted/', 0.5)
+s.apply_distortion(noise_data)
+
+
+"""image = cv2.imread('dataset/BrainTumor/BrainTumorYolov11/test/images/30_jpg.rf.ed67030833ab55428267e6f9c38cc730.jpg')
 
 contrast = ligth.contrast_correction(image, 90, 100)
 
@@ -27,4 +44,4 @@ plot_histogram(image, title="Original Image Histogram")
 plot_histogram(contrast, title="Contrast Adjusted Image Histogram")
 
 plt.show()
-cv2.waitKey(0)
+cv2.waitKey(0)"""

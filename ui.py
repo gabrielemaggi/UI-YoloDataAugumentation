@@ -6,8 +6,6 @@ from glob import glob
 from library.noise import add_gaussian_noise, add_salt_and_pepper_noise
 from noise_data import NoiseData
 
-
-
 # decorator che permette di aprire una nuova finestra
 # di dialogo per inserire il path di output del dataset
 # che contiene i disturbi
@@ -184,7 +182,6 @@ with st.sidebar:
 
     # container che permette di selezionare i disturbi
     with st.container():
-
         st.session_state.noise_data_list = []
 
         st.markdown("### Seleziona Disturbi")
