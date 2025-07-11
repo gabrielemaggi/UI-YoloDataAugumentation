@@ -1,17 +1,30 @@
+"""
+Description: classe per applicare il rumore gaussiano o salt & pepper ad un'immagine codificata in RGB o scala di grigi sfruttando openCV2.
+
+Authors:
+    - Gabriele Maggi
+    - Nicolò Molteni
+"""
+from typing import Union
+
 import cv2
 import numpy as np
 import random 
 
 
-def add_gaussian_noise(image : cv2.typing.MatLike, mean=0, std_dev=25):
+def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float]=0, std_dev: Union[int, float]= 25) -> cv2.typing.MatLike:
     """
     Questa funzione aggiunge il rumore gaussiano all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
 
-    :param image: l'immagine a cui applicare il rumore sotto forma di matrice.
-    :param mean: media della distribuzione normale.
-    :param std_dev: standard di deviazione della distribuzione normale, deve essere > 0.
-    :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore gaussiano.
+
+    Args:
+        image (cv2.typing.MatLike): L'immagine a cui applicare il rumore sotto forma di matrice.
+        mean (Union[int, float], optional): media della distribuzione normale.
+        std_dev (Union[int, float], optional): Standard di deviazione della distribuzione normale, deve essere > 0.
+
+    Returns:
+        (cv2.typing.MatLike) Una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore gaussiano.
     """
 
     # controllo sulla deviazione
@@ -39,14 +52,17 @@ def add_gaussian_noise(image : cv2.typing.MatLike, mean=0, std_dev=25):
 
     return noisy_image
 
-def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount=0.4):
+def add_salt_and_pepper_noise(image : cv2.typing.MatLike, amount: float=0.4) -> cv2.typing.MatLike:
     """
     Questa funzione aggiunge il rumore salt & pepper all'immagine, codificata in RGB o scala di grigi, specificata come
     argomento.
 
-    :param image: l'immagine a cui applicare il rumore sotto forma di matrice.
-    :param amount: la percentuale di rumore salt & pepper da aggiungere all'immagine
-    :return: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore salt & pepper.
+    Args:
+        image (cv2.typing.MatLike): L'immagine a cui applicare il rumore sotto forma di matrice.
+        amount (float, optional): La percentuale di rumore salt & pepper da aggiungere all'immagine
+
+    Return:
+        (cv2.typing.MatLike) Una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il rumore salt & pepper.
     """
 
     amount = amount/100

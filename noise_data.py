@@ -1,36 +1,95 @@
+import numpy as np
+
+
 class NoiseData:
-    def __init__(self, typology: str, values: list):
-        self.typology = typology
-        self.values = values
+
+    noise_list = ['gaussian', "salt_pepper", "lightness", "blur", "noise", "geometric"]
+
+    def __init__(self, types: str, values: list):
+        """
+
+        Args:
+            types: una stringa che indica la tipologia del rumore da introdurre, quest'ultimo dovrà essere presente
+            nella noise_list.
+            values: una lista che contiene i valori che possono essere impostati all'interno dei metodi che applicano
+            i disturbi. Sfruttando questa classe non sarà possibile modificare tutti i parametri.
+        """
+        self.__types = types
+        self.__values = values
 
     # Getter
     @property
     def typology(self):
-        return self._type
+        """
+        questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
+        Returns: stirnga con la tipologia del rumore.
 
+        """
+        return self.__types
     # Setter
     @typology.setter
     def typology(self, t: str):
+        """
+        questo metodo permette di impostare la tipologia di rumore che dovrà essere applicato
+        Args:
+            t: la stringa che contiene la tipologia di rumore, deve essere in noise_list.
+
+        Returns:
+
+        """
         t = t.lower()
-        if t not in ("gaussian", "salt_pepper"):
-            raise ValueError("typology deve essere 'gaussian' o 'salt_pepper'")
-        self._type = t
+        if t not in self.noise_list:
+            raise ValueError("typology deve essere ", self.noise_list)
+        self.__types = t
 
     # Getter
     @property
     def values(self):
-        return self._values
+        """
+        questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
+        Returns: una lista che contiene tutti i valori da impostare.
+
+        """
+        return self.__values
 
     # Setter
     @values.setter
     def values(self, values: list):
+        """
+        questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
+        disturbi.
+        Args:
+            values: una lista con tutti i parametri da impostare.
+
+        Returns:
+
+        """
         if not isinstance(values, list):
             raise TypeError("values deve essere una lista")
-        if self._type == "gaussian":
+
+
+        elif self.__types == "lightness":
+            if len(values) != 2:
+                raise ValueError("La lightness deve avere values = [out_min, out_max].")
+
+        elif self.__types == 'motion_blur':
+            if len(values) != 2 or not isinstance((values[0], values[1]), (int, float)):
+                raise ValueError("Il motion_blur deve avere values = [ksize, angle]. angle "
+                                 "deve avere un valore compreso tra 0° e 360°")
+
+        elif self.__types == 'focus_blur':
+            if len(values) != 2 or not isinstance((values[0], values[1]), (np.ndarray, float)):
+                raise ValueError("Il focus_blur deve avere values = [blur_kernel, sigma]")
+
+        if self.__types == "gaussian":
             if len(values) != 1 or not isinstance(values[0], (int, float)):
-                raise ValueError("Per gaussian, values deve essere [std_dev]")
-        elif self._type == "salt and pepper":
+                raise ValueError("Il rumore gaussiano deve avere values = [std_dev] e "
+                                 "questo valore deve essere int o float")
+
+        elif self.__types == "salt and pepper":
             if len(values) != 1 or not (0 <= values[0] <= 1):
-                raise ValueError("Per salt_pepper, values deve essere [amount] tra 0 e 1")
-        self._values = values
+                raise ValueError("Il rumore salt & pepper deve avere values = [amount] e "
+                                 "questo valore deve essere compreso tra 0 e 1.")
+
+        self.__values = values
 
