@@ -7,7 +7,6 @@ class NoiseData:
 
     def __init__(self, types: str, values: list):
         """
-
         Args:
             types: una stringa che indica la tipologia del rumore da introdurre, quest'ultimo dovrà essere presente
             nella noise_list.
@@ -22,10 +21,10 @@ class NoiseData:
     def typology(self):
         """
         questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
-        Returns: stirnga con la tipologia del rumore.
-
+        Returns: stringa con la tipologia del rumore.
         """
         return self.__types
+
     # Setter
     @typology.setter
     def typology(self, t: str):

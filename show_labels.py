@@ -1,7 +1,8 @@
 import cv2
 import numpy as np
+from library.geometric import *
 
-def draw_polygon_on_image(image_path, label_path, output_path):
+def draw_polygon_on_image(image, lines, output_path):
     """
     Draws polygons from a label file onto an image.
     The label file contains normalized coordinates (0-1) which are converted to pixel values.
@@ -13,19 +14,12 @@ def draw_polygon_on_image(image_path, label_path, output_path):
     """
 
     # Load the image
-    image = cv2.imread(image_path)
+
     if image is None:
         print(f"Error: Unable to load image from {image_path}")
         return
 
     img_height, img_width = image.shape[:2]
-
-    try:
-        with open(label_path, 'r') as f:
-            lines = f.readlines()
-    except Exception as e:
-        print(f"Error reading label file: {e}")
-        return
 
     for line in lines:
         line = line.strip()
@@ -67,7 +61,8 @@ def draw_polygon_on_image(image_path, label_path, output_path):
         )
 
     # Save result
-    cv2.imwrite(output_path, image)
+    cv2.imshow('image:', image)
+    cv2.waitKey(0)
     print(f"Annotated image saved to: {output_path}")
 
 
@@ -76,5 +71,14 @@ if __name__ == "__main__":
     image_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/images/1_jpg.rf.eee6547c09d13001fff4a45c380115aa.jpg"
     label_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/labels/1_jpg.rf.eee6547c09d13001fff4a45c380115aa.txt"
     output_path = "./annotated_image.jpg"
+    image = cv2.imread(image_path)
+    try:
+        with open(label_path, 'r') as f:
+            labels = [line.strip() for line in f if line.strip()]
+    except FileNotFoundError:
+        print(f"Error: File not found at {label_path}")
+        exit()
 
-    draw_polygon_on_image(image_path, label_path, output_path)
+    rotated_image, rotated_label = rotate_image_and_label(image, labels, 478)
+    print(rotated_label)
+    draw_polygon_on_image(rotated_image, rotated_label, output_path)
