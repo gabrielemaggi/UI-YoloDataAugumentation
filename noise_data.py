@@ -3,7 +3,7 @@ import numpy as np
 
 class NoiseData:
 
-    noise_list = ['gaussian', "salt_pepper", "lightness", "blur", "noise", "geometric"]
+    noise_list = ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "noise", "geometric"]
 
     def __init__(self, types: str, values: list):
         """
@@ -72,23 +72,25 @@ class NoiseData:
                 raise ValueError("La lightness deve avere values = [out_min, out_max].")
 
         elif self.__types == 'motion_blur':
-            if len(values) != 2 or not isinstance((values[0], values[1]), (int, float)):
-                raise ValueError("Il motion_blur deve avere values = [ksize, angle]. angle "
-                                 "deve avere un valore compreso tra 0° e 360°")
+            if len(values) != 2 or not isinstance(values[0], int):
+                raise ValueError("Il motion_blur deve avere values = [ksize].")
 
         elif self.__types == 'focus_blur':
-            if len(values) != 2 or not isinstance((values[0], values[1]), (np.ndarray, float)):
-                raise ValueError("Il focus_blur deve avere values = [blur_kernel, sigma]")
+            if len(values) != 1 or not isinstance(values[0], float):
+                raise ValueError("Il focus_blur deve avere values = [sigma]")
 
         if self.__types == "gaussian":
             if len(values) != 1 or not isinstance(values[0], (int, float)):
                 raise ValueError("Il rumore gaussiano deve avere values = [std_dev] e "
                                  "questo valore deve essere int o float")
 
-        elif self.__types == "salt and pepper":
+        elif self.__types == "salt_pepper":
             if len(values) != 1 or not (0 <= values[0] <= 1):
                 raise ValueError("Il rumore salt & pepper deve avere values = [amount] e "
                                  "questo valore deve essere compreso tra 0 e 1.")
 
+        elif self.__types == "geometry":
+            if len(values) != 1:
+                raise ValueError("La lightness deve avere values = [angle].")
         self.__values = values
 

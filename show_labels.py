@@ -67,9 +67,9 @@ def draw_polygon_on_image(image, lines ):
 
 # Example usage with placeholder paths
 if __name__ == "__main__":
-    image_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/images/1_jpg.rf.eee6547c09d13001fff4a45c380115aa.jpg"
-    label_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/labels/1_jpg.rf.eee6547c09d13001fff4a45c380115aa.txt"
-    output_path = "./annotated_image.jpg"
+    image_path = "dataset/Distorted/images/298_jpg.rf.88fc1b124f1b2859823a1cbe029ecc15.jpg"
+    label_path = "dataset/Distorted/labels/298_jpg.rf.88fc1b124f1b2859823a1cbe029ecc15.txt"
+
     image = cv2.imread(image_path)
     try:
         with open(label_path, 'r') as f:
@@ -78,6 +78,6 @@ if __name__ == "__main__":
         print(f"Error: File not found at {label_path}")
         exit()
 
-    rotated_image, rotated_label = rotate_image_and_label(image, labels, 10.2)
-    print(rotated_label)
-    draw_polygon_on_image(rotated_image, rotated_label, output_path)
+    # rotated_image, rotated_label = rotate_image_and_label(image, labels, 10.2)
+    # print(rotated_label)
+    draw_polygon_on_image(image, labels)

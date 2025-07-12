@@ -1,9 +1,5 @@
 """
 Description: classe per applicare un disturbo di sfocatura dovuta al movimento o alla messa a fuoco, ad un'immagine codificata in RGB o scala di grigi sfruttando openCV2.
-
-Authors:
-    - Gabriele Maggi
-    - Nicolò Molteni
 """
 import cv2
 import numpy as np
@@ -20,7 +16,7 @@ def apply_motion_blur(image : cv2.typing.MatLike, ksize: int=15, angle: float=45
     Returns: (cv2.typing.MatLike) L'immagine a cui è stato applicato il motion blur.
     """
 
-    if ksize < 0:
+    if ksize <= 0:
         raise ValueError("ksize deve essere maggiore di 0")
 
     if not -360.0 <= angle <= 360:
@@ -54,7 +50,7 @@ def apply_focus_blur(image : cv2.typing.MatLike, blur_kernel: tuple[int, int]=(3
     if (blur_kernel[0] % 2) == 0 or (blur_kernel[1] % 2) == 0:
         raise ValueError("Il blur_kernel deve essere definito mediante una tupla che contiene interi dispari dispari.")
 
-    if sigma < 0.0:
+    if sigma < 0.e-12:
         raise ValueError("sigma deve essere un numero maggiore o uguale di 0.")
 
     blurred = cv2.GaussianBlur(image, blur_kernel, sigma)

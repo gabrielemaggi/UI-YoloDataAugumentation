@@ -16,7 +16,6 @@ def rotate_image_and_label(image, labels, angle):
     Returns:
         tuple: (rotated_image, rotated_labels)
     """
-
     # Cerco parametri rotazione
     (h, w) = image.shape[:2]
     center = (w // 2, h // 2)

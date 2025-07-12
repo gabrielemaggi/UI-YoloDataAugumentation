@@ -17,7 +17,9 @@ image_list = []
 image_list.extend(glob(os.path.join(input_path, ext)))
 
 
-noise_data = [NoiseData("gaussian", [35])]
+noise_data = [NoiseData("gaussian", [35]),
+              NoiseData("focus_blur", [0.10]), NoiseData("geometric", [45])]
+
 s = Services(image_list, 'dataset/Distorted/', 0.5)
 s.apply_distortion(noise_data)
 

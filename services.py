@@ -1,9 +1,15 @@
 from glob import glob
 import os
-import cv2
+
 from library.noise import *
+from library.focus import *
+from library.ligthness import *
+from library.geometric import *
+
 from noise_data import NoiseData
 import random
+
+import re
 
 class Services:
     image_list = []
@@ -35,15 +41,47 @@ class Services:
             raise ValueError(f"Immagine non valida o non leggibile: {image_path}")
         return image
 
-    def __save_image(self, image, filename):
+    def __read_label(self, label_path):
+        try:
+            with open(label_path, 'r') as f:
+                labels = [line.strip() for line in f if line.strip()]
+        except FileNotFoundError:
+            print(f"Error: File not found at {label_path}")
+            exit()
+        return labels
+
+    def __save_image(self, image, label, filename_image, filename_label):
         if not os.path.exists(self.output_path):
             os.makedirs(self.output_path)
-        out_path = os.path.join(self.output_path, filename)
-        success = cv2.imwrite(out_path, image)
+
+        IMAGE_DIR = self.output_path + "images/"
+        LABEL_DIR = self.output_path + "labels/"
+
+        if not os.path.exists(IMAGE_DIR):
+            os.makedirs(IMAGE_DIR)
+
+        if not os.path.exists(LABEL_DIR):
+            os.makedirs(LABEL_DIR)
+
+        out_img_path = os.path.join(IMAGE_DIR, filename_image)
+        success = cv2.imwrite(out_img_path, image)
         if not success:
-            raise IOError(f"Errore durante il salvataggio dell'immagine in: {out_path}")
-        return out_path
-    
+            raise IOError(f"Errore durante il salvataggio dell'immagine in: {out_img_path}")
+
+        out_label_path = os.path.join(LABEL_DIR, filename_label)
+        with open(out_label_path, "w") as file:
+            if (isinstance(label, str)):
+                file.write(label)
+            elif (isinstance(label, list)):
+                for l in label:
+                    file.write(l + "\n")
+        # return out_img_path, out_label_path
+
+    def __parse_path(self, image_path):
+        # Replace 'images/' with 'labels/' and '.jpg' (or other extensions) with '.txt'
+        label_path = re.sub(r'/images/(.*)\.(jpg|jpeg|png)$', r'/labels/\1.txt', image_path)
+        return label_path
+
     def apply_distortion(self, noise_data_list : list):
         if len(self.image_list) == 0 :
             return
@@ -55,19 +93,48 @@ class Services:
 
         for image_path in selected_images:
             image = self.__read_file(image_path)
-            # Lightness
+            label = self.__read_label(self.__parse_path(image_path))
 
-            # Blur
-
-            # Noise
             for noise in noise_data_list:
+                # Lightness
+                if noise.typology == "lightness":
+                    min_v = random.randint(0, noise.values[0])
+                    max_v = random.randint(noise.values[1], 255)
+                    image = contrast_correction(image, out_min=min_v, out_max=max_v)
+
+                # Blur
+                if noise.typology == "focus_blur":
+                    sigma = random.uniform(0, noise.values[0])
+                    while sigma < 0e-12:
+                        sigma = random.uniform(0, noise.values[0])
+                    image = apply_focus_blur(image, sigma=sigma)
+
+                if noise.typology == "motion_blur":
+                    ksize = random.randint(0, noise.values[0])
+                    angle = random.uniform(-360, 360)
+                    while ksize < 0e-12:
+                        ksize = random.randint(0, noise.values[0])
+                    image = apply_motion_blur(image, ksize=ksize, angle=angle)
+
+                # Noise
                 if noise.typology == "gaussian":
                     std_rand = random.uniform(0, noise.values[0])
-                    while std_rand < 0e-16:
+                    while std_rand < 0e-12:
                         std_rand = random.uniform(0, noise.values[0])
                     image = add_gaussian_noise(image, std_dev=std_rand)
 
-            self.__save_image(image, os.path.basename(image_path))
+                if noise.typology == "salt_pepper":
+                    amount = random.uniform(0.0, noise.values[0])
+                    while amount < 0e-12:
+                        amount = random.uniform(0, noise.values[0])
+                    image = add_salt_and_pepper_noise(image, amount=amount)
+
+                # Geometry
+                if noise.typology == "geometric":
+                    angle = random.uniform(-noise.values[0],  noise.values[0])
+                    image, label = rotate_image_and_label(image, label, angle=angle)
+
+            self.__save_image(image, label, os.path.basename(image_path), os.path.basename(self.__parse_path(image_path)))
 
             # Geometric
 

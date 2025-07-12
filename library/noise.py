@@ -1,10 +1,6 @@
 """
 Modulo per applicare rumore Gaussiano o Salt & Pepper ad immagini codificate in RGB o scala di grigi
 utilizzando OpenCV2.
-
-Autori:
-    - Gabriele Maggi
-    - Nicolò Molteni
 """
 
 from typing import Union
