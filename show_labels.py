@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 from library.geometric import *
 
-def draw_polygon_on_image(image, lines, output_path):
+def draw_polygon_on_image(image, lines ):
     """
     Draws polygons from a label file onto an image.
     The label file contains normalized coordinates (0-1) which are converted to pixel values.
@@ -10,7 +10,6 @@ def draw_polygon_on_image(image, lines, output_path):
     Parameters:
     - image_path (str): Path to the input image.
     - label_path (str): Path to the label file.
-    - output_path (str): Path to save the annotated image.
     """
 
     # Load the image
@@ -63,7 +62,7 @@ def draw_polygon_on_image(image, lines, output_path):
     # Save result
     cv2.imshow('image:', image)
     cv2.waitKey(0)
-    print(f"Annotated image saved to: {output_path}")
+
 
 
 # Example usage with placeholder paths
@@ -79,6 +78,6 @@ if __name__ == "__main__":
         print(f"Error: File not found at {label_path}")
         exit()
 
-    rotated_image, rotated_label = rotate_image_and_label(image, labels, 478)
+    rotated_image, rotated_label = rotate_image_and_label(image, labels, 10.2)
     print(rotated_label)
     draw_polygon_on_image(rotated_image, rotated_label, output_path)
