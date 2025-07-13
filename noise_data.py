@@ -3,7 +3,7 @@ import numpy as np
 
 class NoiseData:
 
-    noise_list = ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "noise", "geometric"]
+    noise_list = ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "geometric"]
 
     def __init__(self, types: str, values: list):
         """

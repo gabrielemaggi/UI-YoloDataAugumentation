@@ -1,20 +1,15 @@
-import cv2
 import streamlit as st
-import os
-from glob import glob
-
-from library.noise import add_gaussian_noise, add_salt_and_pepper_noise
+from services import *
 from noise_data import NoiseData
 
 # decorator che permette di aprire una nuova finestra
 # di dialogo per inserire il path di output del dataset
 # che contiene i disturbi
-@st.dialog("Seleziona la cartella")
 # metodo utilizzato per la selezione della cartella in cui
 # salvare il nuovo dataset in cui è stato introdotto il
 # disturbo.
+@st.dialog("Seleziona la cartella")
 def folder_selector():
-
     # casella testuale di input che permette di
     # inserire il path alla cartella che conterrà
     # le immagini con disturbi del dataset.
@@ -22,21 +17,10 @@ def folder_selector():
                                value=st.session_state.get('output_path', ''),
                                placeholder="/path/to/your/folder",
                                help="Inserisci il percorso della cartella per i file di output")
-
     # se viene premuto il pulsante per confermare
     # il percorso viene verificata la correttezza
     if st.button("Conferma Percorsi", use_container_width=True):
         valid = True
-
-        # se il path di input non esiste valid
-        # verrà settata a False e mostrato un errore
-        # sotto alla casella di input.
-
-        st.warning(output_path)
-
-        if not os.path.exists(output_path):
-            st.error("❌ La cartella di input non esiste")
-            valid = False
 
         # se il path esiste ma non è accessibile
         # verrà settata a False e mostrato un errore
@@ -53,11 +37,15 @@ def folder_selector():
         # se il path è esiste e si hanno i permesso viene
         # inserito l'output nella sessione.
         if valid:
-            #st.session_state.input_path = input_path
             st.session_state.output_path = output_path
             st.success("✅ Percorsi confermati con successo!")
-            return True
-    return False
+            # st.code(f"Input: {st.session_state.input}\nOutput: {st.session_state.output_path}")
+            print("Avvio")
+            s = Services(st.session_state.input, st.session_state.output_path, st.session_state.perc_tot)
+            s.apply_distortion(st.session_state.noise_data_list)
+            st.toast('Your edited dataset was saved!', icon='😍')
+            print("Terminato")
+        st.rerun()
 
 # inizializza una lista che conterrà tutti gli
 # elementi grafici che l'utente ha selezionato
@@ -71,6 +59,8 @@ if "selected" not in st.session_state:
 if "show_selector" not in st.session_state:
     st.session_state.show_selector = False
 
+if "folder_selected" not in st.session_state:
+    st.session_state.folder_selected = False
 
 #############################################
 #############################################
@@ -83,26 +73,23 @@ if "show_selector" not in st.session_state:
 # viene creato un container che al suo interno contiene
 # il testo output e un button per andare ad applicare
 # il disturbo alle immagini del dataset.
-def generate_noisy_image(noise_list, ph):
-    noisy_file = cv2.imread(st.session_state.noisy_img)
-    for noise in noise_list:
-        if noise.typology == 'gaussian':
-            std = noise.values[0]
-            noisy_file = add_gaussian_noise(noisy_file, mean=0, std_dev=std)
-        if noise.typology == 'salt_pepper':
-            amount = noise.values[0]
-            noisy_file = add_salt_and_pepper_noise(noisy_file, amount=amount)
-    ph.image(noisy_file, caption="noisy image")
+def generate_noisy_image(noise_list, imph, noiseph):
+    s = Services(st.session_state.input, 'dataset/Distorted/', 0.5)
+    image, image_noisy, _, _ = s.preview(noise_list)
+
+    imph.image(image, caption="image")
+    noiseph.image(image_noisy, caption="noisy image")
 
 with st.container():
     col1, col2 = st.columns(2)
     st.markdown("### Preview")
+    original_image = col1.empty()
     processed_image = col2.empty()
     preview_button = st.button("get preview", use_container_width=True)
 
     if preview_button:
-        print(st.session_state.noise_data_list)
-        generate_noisy_image(st.session_state.noise_data_list, processed_image)
+        #print(st.session_state.noise_data_list)
+        generate_noisy_image(st.session_state.noise_data_list, original_image, processed_image)
         st.balloons()
         # dopo aver premuto il pulsante viene generato un
         # messaggio di success che avverte l'utente della
@@ -124,7 +111,7 @@ with st.container():
 # contiene la GUI per selezionare il dataset e
 # introdurre i disturbi.
 with st.sidebar:
-
+    st.session_state.input = []
     # casella testuale di input che permette di
     # inserire il path alla cartella che contiene
     # le immagini del dataset.
@@ -132,6 +119,7 @@ with st.sidebar:
                                value=st.session_state.get('input_path', ''),
                                placeholder="/path/to/your/folder",
                                help="Inserisci il percorso della cartella contenente i file di input")
+
 
     # viene controllata la correttezza del path
     # inserito.
@@ -163,11 +151,14 @@ with st.sidebar:
             # e viene mostrata la prima immagine caricata
             # nella colonna di destra.
             else:
+                st.session_state.input = image_files
+
                 st.subheader("Immagini Caricate:")
-                if len(image_files) > 0:
-                    img_file = image_files[0]
-                    st.session_state.noisy_img = image_files[0]
-                    col1.image(img_file, caption=os.path.basename(img_file))
+                #if len(image_files) > 0:
+                    #img_file = image_files[0]
+                    #st.session_state.noisy_img = image_files[0]
+
+                    # col1.image(img_file, caption=os.path.basename(img_file))
                     # col2.image(st.session_state.noisy_img, caption="noisy image", width=320)
 
 
@@ -178,6 +169,7 @@ with st.sidebar:
     with st.container(border=True):
         st.markdown("### Seleziona Percentuale di disturbo")
         percentage_dataset_disturb = st.slider("Select a range of values", 0.0, 100.0, step=0.5)
+        st.session_state.perc_tot = percentage_dataset_disturb
         st.write("Values:", percentage_dataset_disturb)
 
     # container che permette di selezionare i disturbi
@@ -205,11 +197,12 @@ with st.sidebar:
         # modificare il parametro standard di deviazione del metodo
         # gaussian noise
         with st.container(border=True):
-            st.markdown("### Gaussian Noise")
-            st.slider("Percentuale di applicazione", 0.0, 100.0, step=0.5, key="gs_pa")
-            gn_std = st.slider("Deviazione standard", 0.0, 100.0, step=0.1, key="gs_std")
-            gaussian_noise_data = NoiseData("gaussian", [gn_std])
-            st.session_state.noise_data_list.append(gaussian_noise_data)
+            gaussian_noise = st.toggle("### Gaussian Noise", key="toggle_gs", help="Toggle the application of Gaussian Noise")
+            if gaussian_noise:
+                gn_std = st.slider("MAX: Deviazione standard", 0.0, 100.0, step=0.1, key="gs_std")
+
+                gaussian_noise_data = NoiseData("gaussian", [gn_std])
+                st.session_state.noise_data_list.append(gaussian_noise_data)
 
         # container che contiene due slider. Il primo che permette di
         # specificare la percentuale di immagini a cui applicare il
@@ -217,19 +210,87 @@ with st.sidebar:
         # di immagini selezionate dal dataset. Il secondo slider per modificare
         # il parametro standard di deviazione del metodo gaussian noise
         with st.container(border=True):
-            st.markdown("### Salt & Pepper Noise")
-            st.slider("Percentuale di applicazione", 0.0, 100.0, step=0.5, key="sp_pa")
-            sp_amt = st.slider("Quantità (millesimi)", 0.0, 1.0, key="sp_std")
+            salt_pepper = st.toggle("### Salt & Pepper Noise", key="toggle_sp", help="Toggle the application of Salt Pepper")
+            if salt_pepper:
+                sp_amt = st.slider("Quantità MAX (millesimi)", 0.0, 1.0, key="sp_std")
+                salt_and_pepper_noise_data = NoiseData("salt_pepper", [sp_amt])
+                st.session_state.noise_data_list.append(salt_and_pepper_noise_data)
 
-            salt_and_pepper_noise_data = NoiseData("salt_pepper", [sp_amt])
-            st.session_state.noise_data_list.append(salt_and_pepper_noise_data)
-            print(st.session_state.noise_data_list)
+        with st.container(border=True):
+            gauss_blur = st.toggle("### Focus Blur", key="toggle_gaussblur", help="Toggle the application of Gaussian Blur")
+            if gauss_blur:
+                sigma_gb = st.slider("Sigma MAX", 0.001, 50.0, key="sigma_gb")
+                gaussian_blur_noise_data = NoiseData("focus_blur", [sigma_gb])
+                st.session_state.noise_data_list.append(gaussian_blur_noise_data)
 
+        with st.container(border=True):
+            motion_blur = st.toggle("### Motion Blur", key="toggle_fb", help="Toggle the application of Motion Blur")
+            if motion_blur:
+                kernel = st.slider("Quantità di movimento MAX", 0, 200, key="kernel")
+                motion_blur_noise_data = NoiseData("motion_blur", [kernel])
+                st.session_state.noise_data_list.append(motion_blur_noise_data)
+
+        with st.container(border=True):
+            lightness = st.toggle("### Lightness", key="toggle_ln", help="Toggle the application of Lightness")
+            if lightness:
+                values = st.slider("Quantità Lightness MIN - MAX", 0, 255, (25, 200), key="values")
+                # st.write('Values:', values)
+                lightness_noise_data = NoiseData("lightness", values)
+                st.session_state.noise_data_list.append(lightness_noise_data)
+
+        with st.container(border=True):
+            geometric = st.toggle("### Geometric", key="toggle_gm", help="Toggle the application of geometric")
+            if geometric:
+                angle = st.slider("Angolo MAX", 0, 360, key="angle")
+                geometric_noise_data = NoiseData("geometric", [angle])
+                st.session_state.noise_data_list.append(geometric_noise_data)
 
     with st.container(border=True):
+        ###
         st.title("📁 Selettore posizione Dataset")
-        if st.button("Seleziona"):
-            if folder_selector():
-                st.markdown("### Percorsi Confermati:")
-                st.code(f"Input: {st.session_state.input_path}\nOutput: {st.session_state.output_path}")
+        # casella testuale di input che permette di
+        # inserire il path alla cartella che conterrà
+        # le immagini con disturbi del dataset.
+        output_path = st.text_input("Cartella di Output",
+                                  value=st.session_state.get('output_path', ''),
+                                  placeholder="/path/to/your/folder",
+                                  help="Inserisci il percorso della cartella per i file di output")
+        # se viene premuto il pulsante per confermare
+        # il percorso viene verificata la correttezza
+        if st.button("Conferma Percorsi", use_container_width=True):
+          valid = True
+
+          # se il path esiste ma non è accessibile
+          # verrà settata a False e mostrato un errore
+          # sotto alla casella di input.
+          if not os.path.exists(output_path):
+              if not os.access(os.path.dirname(output_path), os.W_OK):
+                  st.error("❌ Non hai i permessi per creare una cartella in questa posizione")
+                  valid = False
+          else:
+              if not os.access(output_path, os.W_OK):
+                  st.error("❌ Non hai i permessi di scrittura nella cartella di output")
+                  valid = False
+
+          # se il path è esiste e si hanno i permesso viene
+          # inserito l'output nella sessione.
+          if valid:
+              if not output_path.endswith('/'):
+                  output_path += '/'
+
+              st.session_state.output_path = output_path
+              st.success("✅ Percorsi confermati con successo!")
+              # st.code(f"Input: {st.session_state.input}\nOutput: {st.session_state.output_path}")
+              print("Avvio")
+
+              s = Services(st.session_state.input, st.session_state.output_path, st.session_state.perc_tot / 100)
+              with st.spinner("Wait for it..."):
+                  s.apply_distortion(st.session_state.noise_data_list)
+                  st.toast('Your edited dataset was saved!', icon='😍')
+
+              print("Terminato")
+
+        # if st.button("Seleziona"):
+        #   folder_selector()
+
 

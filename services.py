@@ -11,6 +11,8 @@ import random
 
 import re
 
+
+
 class Services:
     image_list = []
     output_path = ""
@@ -20,7 +22,6 @@ class Services:
         self.image_list = image_list
         self.output_path = output_path
         self.perc_tot = perc_tot
-
 
     def __read_file(self, input_path) -> cv2.typing.MatLike:
         if not os.path.exists(input_path):
@@ -82,6 +83,57 @@ class Services:
         label_path = re.sub(r'/images/(.*)\.(jpg|jpeg|png)$', r'/labels/\1.txt', image_path)
         return label_path
 
+    def __distorsions(self, noise_data_list, image, label):
+        for noise in noise_data_list:
+            if noise.typology == "lightness":
+                meanpoint = (noise.values[0] + noise.values[1]) // 2
+                min_v = random.randint(noise.values[0], meanpoint)
+                max_v = random.randint(meanpoint+1, noise.values[1])
+                image = contrast_correction(image, out_min=min_v, out_max=max_v)
+
+            # Blur
+            if noise.typology == "focus_blur":
+                sigma = random.uniform(0, noise.values[0])
+                while sigma < 0e-12:
+                    sigma = random.uniform(0, noise.values[0])
+                image = apply_focus_blur(image, sigma=sigma)
+
+            if noise.typology == "motion_blur":
+                ksize = random.randint(0, noise.values[0])
+                angle = random.uniform(-360, 360)
+                while ksize < 0e-12:
+                    ksize = random.randint(0, noise.values[0])
+                image = apply_motion_blur(image, ksize=ksize, angle=angle)
+
+            # Noise
+            if noise.typology == "gaussian":
+                std_rand = random.uniform(0, noise.values[0])
+                while std_rand < 0e-12:
+                    std_rand = random.uniform(0, noise.values[0])
+                image = add_gaussian_noise(image, std_dev=std_rand)
+
+            if noise.typology == "salt_pepper":
+                amount = random.uniform(0.0, noise.values[0])
+                while amount < 0e-12:
+                    amount = random.uniform(0, noise.values[0])
+                image = add_salt_and_pepper_noise(image, amount=amount)
+
+            # Geometry
+            if noise.typology == "geometric":
+                angle = random.uniform(-noise.values[0], noise.values[0])
+                image, label = rotate_image_and_label(image, label, angle=angle)
+
+        return image, label
+
+    def preview(self, noise_data_list):
+
+        image_path = np.random.choice(self.image_list, size=1)[0]
+        # print(image_path)
+        image = self.__read_file(image_path)
+        label = self.__read_label(self.__parse_path(image_path))
+        nimage, nlabel = self.__distorsions(noise_data_list, image, label)
+        return image, nimage, label, nlabel
+
     def apply_distortion(self, noise_data_list : list):
         if len(self.image_list) == 0 :
             return
@@ -89,54 +141,30 @@ class Services:
             return
 
         n = int(len(self.image_list) * self.perc_tot)
+        # TODO: Parallelizzare
         selected_images = np.random.choice(self.image_list, size=n, replace=False)
 
         for image_path in selected_images:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
 
-            for noise in noise_data_list:
-                # Lightness
-                if noise.typology == "lightness":
-                    min_v = random.randint(0, noise.values[0])
-                    max_v = random.randint(noise.values[1], 255)
-                    image = contrast_correction(image, out_min=min_v, out_max=max_v)
-
-                # Blur
-                if noise.typology == "focus_blur":
-                    sigma = random.uniform(0, noise.values[0])
-                    while sigma < 0e-12:
-                        sigma = random.uniform(0, noise.values[0])
-                    image = apply_focus_blur(image, sigma=sigma)
-
-                if noise.typology == "motion_blur":
-                    ksize = random.randint(0, noise.values[0])
-                    angle = random.uniform(-360, 360)
-                    while ksize < 0e-12:
-                        ksize = random.randint(0, noise.values[0])
-                    image = apply_motion_blur(image, ksize=ksize, angle=angle)
-
-                # Noise
-                if noise.typology == "gaussian":
-                    std_rand = random.uniform(0, noise.values[0])
-                    while std_rand < 0e-12:
-                        std_rand = random.uniform(0, noise.values[0])
-                    image = add_gaussian_noise(image, std_dev=std_rand)
-
-                if noise.typology == "salt_pepper":
-                    amount = random.uniform(0.0, noise.values[0])
-                    while amount < 0e-12:
-                        amount = random.uniform(0, noise.values[0])
-                    image = add_salt_and_pepper_noise(image, amount=amount)
-
-                # Geometry
-                if noise.typology == "geometric":
-                    angle = random.uniform(-noise.values[0],  noise.values[0])
-                    image, label = rotate_image_and_label(image, label, angle=angle)
+            image, label = self.__distorsions(noise_data_list, image, label)
 
             self.__save_image(image, label, os.path.basename(image_path), os.path.basename(self.__parse_path(image_path)))
 
-            # Geometric
+        selected_set = set(selected_images)
+        oimages = [img for img in self.image_list if img not in selected_set]
+
+        for image_path in oimages:
+            image = self.__read_file(image_path)
+            label = self.__read_label(self.__parse_path(image_path))
+            self.__save_image(
+                image,
+                label,
+                os.path.basename(image_path),
+                os.path.basename(self.__parse_path(image_path))
+            )
+
 
 
 
