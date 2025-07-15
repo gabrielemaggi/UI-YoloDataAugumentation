@@ -9,7 +9,6 @@ from library.geometric import *
 
 from noise_data import NoiseData
 import random
-
 import re
 
 
@@ -169,23 +168,34 @@ class Services:
                 os.path.basename(self.__parse_path(image_path))
             )
 
-    def __copy_yolo_dir(self):
 
+    def __copy_yolo_dir(self):
         if not os.path.exists(self.output_path):
             os.makedirs(self.output_path)
 
-        distorted_dir = os.path.join(self.output_path, 'distorted/')
-        if not os.path.exists(distorted_dir):
-            os.makedirs(distorted_dir)
+        distorted_dir = os.path.join(self.output_path, 'train/')
+
+        for dir_name in ['train']:
+            dir_path = os.path.join(self.output_path, dir_name)
+            if not os.path.exists(dir_path):
+                os.makedirs(dir_path)
 
         data_yml_path = os.path.join(self.input_path, 'data.yaml')
-
-        print(data_yml_path)
         if os.path.exists(data_yml_path):
             shutil.copy(data_yml_path, self.output_path)
         else:
             print(f"Warning: 'data.yml' not found in '{self.input_path}'.")
+
+        for dir_name in ['test', 'valid']:
+            src_dir = os.path.join(self.input_path, dir_name)
+            dst_dir = os.path.join(self.output_path, dir_name)
+            if os.path.exists(src_dir):
+                shutil.copytree(src_dir, dst_dir)
+            else:
+                print(f"Warning: '{dir_name}' directory not found in '{self.input_path}'.")
+
         self.output_path = distorted_dir
+
 
     def __init_input_path(self):
         url = self.image_list[0]

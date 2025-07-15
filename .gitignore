@@ -119,6 +119,6 @@ dataset/*
 dataset/
 *.pt
 .idea/
-/prova.py
+/yolo_training_script.py
 /preview/
 /source/

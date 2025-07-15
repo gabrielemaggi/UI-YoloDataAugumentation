@@ -1,0 +1,63 @@
+import os
+import csv
+import pandas as pd
+from ultralytics import YOLO
+from datetime import datetime
+
+
+DATASETS = [
+    {"name": "D043", "data_yaml": "dataset/D043/data.yaml"},
+    # {"name": "dataset2", "data.yaml": "dataset/D044/data.yaml"},
+
+]
+MODEL_NAME = "yolov8n"
+OUTPUT_DIR = "runs/train"
+CSV_FILE = "training_results.csv"
+
+
+def train_and_evaluate(dataset):
+    """Train and evaluate a model for a specific dataset."""
+    model = YOLO(MODEL_NAME)
+    dataset_name = dataset["name"]
+    data_yaml = dataset["data_yaml"]
+
+    print(f"Training model for {dataset_name}...")
+    model.train(data=data_yaml, epochs=100, imgsz=640, project=OUTPUT_DIR, name=dataset_name)
+
+    print(f"Evaluating model for {dataset_name}...")
+    metrics = model.val(data=data_yaml, split="test")
+
+    results = {
+        "dataset": dataset_name,
+        "mAP50-95": metrics.box.map,
+        "mAP50": metrics.box.map50,
+        "loss": metrics.box.loss,
+        "precision": metrics.box.p,
+        "recall": metrics.box.r,
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+    return results
+
+
+def log_to_csv(results):
+    """Log results to CSV file."""
+    file_exists = os.path.isfile(CSV_FILE)
+
+    with open(CSV_FILE, "a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=results.keys())
+        if not file_exists:
+            writer.writeheader()
+        writer.writerow(results)
+
+
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+for dataset in DATASETS:
+    try:
+        results = train_and_evaluate(dataset)
+        log_to_csv(results)
+        print(f"Completed {dataset['name']}")
+    except Exception as e:
+        print(f"Error processing {dataset['name']}: {str(e)}")
+
+
