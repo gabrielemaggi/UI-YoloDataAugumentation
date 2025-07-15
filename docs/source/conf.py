@@ -23,7 +23,7 @@ extensions = [
 ]
 
 templates_path = ['_templates']
-exclude_patterns = []
+exclude_patterns = ['ui.rst', 'yolo_training_script.rst']
 
 language = 'it'
 

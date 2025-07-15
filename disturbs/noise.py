@@ -40,16 +40,13 @@ def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float] = 0, s
 
 def add_salt_and_pepper_noise(image: cv2.typing.MatLike, amount: float = 0.4) -> cv2.typing.MatLike:
     """
-    Aggiunge rumore Salt & Pepper ad un'immagine codificata in RGB o scala di grigi.
+    aggiunge rumore Salt & Pepper ad un'immagine codificata in RGB o scala di grigi.
 
-    :param image: L'immagine a cui applicare il rumore, sotto forma di matrice.
-    :type image: cv2.typing.MatLike
-    :param amount: Percentuale di pixel da alterare con rumore Salt & Pepper (default: 0.4).
+    :param image: l'immagine a cui applicare il rumore, sotto forma di matrice.
+    :param amount: percentuale di pixel da alterare con rumore Salt & Pepper (default: 0.4).
                    Il valore atteso è una percentuale (es. 0.4 = 0.4%).
-    :type amount: float, optional
 
-    :return: Immagine con rumore Salt & Pepper aggiunto.
-    :rtype: cv2.typing.MatLike
+    :return: immagine con rumore Salt & Pepper aggiunto.
     """
 
     amount = amount / 100

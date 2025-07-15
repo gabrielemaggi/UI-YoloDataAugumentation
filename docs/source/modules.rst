@@ -1,7 +1,10 @@
-library
-=======
+Architetture_dati
+=================
 
 .. toctree::
    :maxdepth: 4
 
-   library
+   disturbs
+   ui
+   utilities
+   yolo_training_script

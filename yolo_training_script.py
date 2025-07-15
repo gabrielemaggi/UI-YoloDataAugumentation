@@ -1,5 +1,6 @@
 import os
 import csv
+import json
 import pandas as pd
 from ultralytics import YOLO
 from datetime import datetime
@@ -13,6 +14,7 @@ DATASETS = [
 MODEL_NAME = "yolov8n"
 OUTPUT_DIR = "runs/train"
 CSV_FILE = "training_results.csv"
+JSON_FILE = "training_results.json"
 
 
 def train_and_evaluate(dataset):
@@ -40,8 +42,24 @@ def train_and_evaluate(dataset):
     return results
 
 
+def log_to_json(results):
+    """Salva i risultati del run in un file json, se esiste."""
+    if os.path.exists(JSON_FILE):
+        with open(JSON_FILE, "r") as file:
+            try:
+                data = json.load(file)
+            except json.JSONDecodeError:
+                data = []
+    else:
+        data = []
+
+    data.append(results)
+
+    with open(JSON_FILE, "w") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
+
 def log_to_csv(results):
-    """Log results to CSV file."""
+    """Salva i risultati del run in un file CSV, se esiste."""
     file_exists = os.path.isfile(CSV_FILE)
 
     with open(CSV_FILE, "a", newline="") as f:

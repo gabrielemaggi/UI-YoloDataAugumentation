@@ -1,12 +1,17 @@
-import numpy as np
+"""
+    Questa classe permette di creare un oggetto che contiene i disturbi (gaussian, salt_pepper, lightness, focus_blur, 
+    motion_blur, geometric) da applicare all'immagine e i relativi parametri. In fase di implementazione sono state 
+    prese alcune scelte che evitano l'impostazione di tutti i parametri visti nel modulo library, per avere maggiori 
+    informazioni fare riferimento alla relazione.
+"""
 
 
 class NoiseData:
-
     noise_list = ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "geometric"]
 
     def __init__(self, types: str, values: list):
         """
+        Permette la costruzione di un oggetto della classe NoiseData.
         Args:
             types: una stringa che indica la tipologia del rumore da introdurre, quest'ultimo dovrà essere presente
             nella noise_list.
@@ -72,7 +77,7 @@ class NoiseData:
                 raise ValueError("La lightness deve avere values = [out_min, out_max].")
 
         elif self.__types == 'motion_blur':
-            if len(values) != 2 or not isinstance(values[0], int):
+            if len(values) != 1 or not isinstance(values[0], int):
                 raise ValueError("Il motion_blur deve avere values = [ksize].")
 
         elif self.__types == 'focus_blur':
@@ -93,4 +98,3 @@ class NoiseData:
             if len(values) != 1:
                 raise ValueError("La lightness deve avere values = [angle].")
         self.__values = values
-

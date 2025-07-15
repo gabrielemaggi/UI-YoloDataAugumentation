@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 """
-Description: classe per applicare la correzione del contrasto ad un'immagine codificata in RGB o scala di grigi sfruttando openCV2.
+Description: Questa classe applica la correzione del contrasto ad un'immagine codificata in RGB o scala di grigi sfruttando openCV2.
 """
 
 def contrast_correction(img : cv2.typing.MatLike, out_min: int=100, out_max: int=150) -> cv2.typing.MatLike:
@@ -10,12 +10,11 @@ def contrast_correction(img : cv2.typing.MatLike, out_min: int=100, out_max: int
         Comprime i valori dell'immagine in un intervallo definito applicando la correzione del contrasto.
 
         Args:
-            img (cv2.typing.MatLike): L'immagine a cui viene applicata la correzione del contrasto.
-            out_min (int): Intensità minima presente nell'immagine di output.
-            out_max (int): Intensità massima presente nell'immagine di output.
+            img: l'immagine a cui viene applicata la correzione del contrasto.
+            out_min: intensità minima presente nell'immagine di output.
+            out_max: intensità massima presente nell'immagine di output.
 
-        Returns:
-            (cv2.typing.MatLike) una matrice numpy che rappresenta l'immagine a cui è stato aggiunta la correzione del contrasto.
+        Returns: una matrice numpy che rappresenta l'immagine a cui è stato aggiunta la correzione del contrasto.
         """
         if len(img.shape) == 2:
             img = img.astype(np.float32)

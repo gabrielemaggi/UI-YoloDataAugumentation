@@ -1,6 +1,4 @@
-import cv2
-import numpy as np
-from library.geometric import *
+from disturbs.geometric import *
 
 def draw_polygon_on_image(image, lines ):
     """

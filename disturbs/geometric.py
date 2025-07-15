@@ -1,25 +1,30 @@
+from typing import Union
+
 import numpy as np
 import cv2
 
+"""
+    Questo modulo implementa la rotazione di un'immagine sfruttando openCV2.
+"""
 
-def rotate_image_and_label(image, labels, angle):
+def rotate_image_and_label(image: cv2.typing.MatLike, labels: Union[list[str], str], angle: float) -> (
+        cv2.typing.MatLike, Union[list[str], str]):
     """
     Ruota le immagini di un angolo casuale e la rispettiva label.
     Il metodo si aspetta label normalizzate (0.0 to 1.0) e poligonali.
 
     Parameters:
-        image (np.ndarray): Input image.
-        labels (list of str): Lista di label in questo formato:
+        image: immagine di input.
+        labels: lista di label in questo formato:
                               "<class> <x1> <y1> <x2> <y2> ..."
-        angle (float): Angolo di rotazione.
+        angle: angolo di rotazione.
 
-    Returns:
-        tuple: (rotated_image, rotated_labels)
+    Returns: una tupla che contiene l'immagine e la/le label ruotate.
     """
     # Cerco parametri rotazione
     (h, w) = image.shape[:2]
     center = (w // 2, h // 2)
-    rotation_matrix = cv2.getRotationMatrix2D(center, angle, 1.0) # Matrice di rotazione
+    rotation_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)  # Matrice di rotazione
     # Applico all'immagine la matrice
     rotated_image = cv2.warpAffine(image, rotation_matrix, (w, h))
 

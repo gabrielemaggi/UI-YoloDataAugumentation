@@ -1,2 +1,2 @@
-sphinx-apidoc -o ./source ../library/
+sphinx-apidoc -o source ../
 sphinx-build -M html source/ build/
