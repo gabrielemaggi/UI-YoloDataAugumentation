@@ -1,3 +1,4 @@
+import shutil
 from glob import glob
 import os
 
@@ -16,12 +17,16 @@ import re
 class Services:
     image_list = []
     output_path = ""
+    input_path = ""
     perc_tot = 1.0
 
     def __init__(self, image_list, output_path, perc_tot):
         self.image_list = image_list
         self.output_path = output_path
         self.perc_tot = perc_tot
+
+        self.__init_input_path()
+        self.__copy_yolo_dir()
 
     def __read_file(self, input_path) -> cv2.typing.MatLike:
         if not os.path.exists(input_path):
@@ -60,7 +65,6 @@ class Services:
 
         if not os.path.exists(IMAGE_DIR):
             os.makedirs(IMAGE_DIR)
-
         if not os.path.exists(LABEL_DIR):
             os.makedirs(LABEL_DIR)
 
@@ -165,6 +169,27 @@ class Services:
                 os.path.basename(self.__parse_path(image_path))
             )
 
+    def __copy_yolo_dir(self):
 
+        if not os.path.exists(self.output_path):
+            os.makedirs(self.output_path)
+
+        distorted_dir = os.path.join(self.output_path, 'distorted/')
+        if not os.path.exists(distorted_dir):
+            os.makedirs(distorted_dir)
+
+        data_yml_path = os.path.join(self.input_path, 'data.yaml')
+
+        print(data_yml_path)
+        if os.path.exists(data_yml_path):
+            shutil.copy(data_yml_path, self.output_path)
+        else:
+            print(f"Warning: 'data.yml' not found in '{self.input_path}'.")
+        self.output_path = distorted_dir
+
+    def __init_input_path(self):
+        url = self.image_list[0]
+        parts = url.split('/')
+        self.input_path = '/'.join(parts[:len(parts) - 3]) + '/'
 
 
