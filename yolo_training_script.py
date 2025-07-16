@@ -7,11 +7,19 @@ from datetime import datetime
 
 
 DATASETS = [
-    {"name": "D043", "data_yaml": "dataset/D043/data.yaml"},
+    {"name": "DE25", "data_yaml": "dataset/Distorted/DistEasy_0_25/data.yaml"},
+    {"name": "DE50", "data_yaml": "dataset/Distorted/DistEasy_0_50/data.yaml"},
+    {"name": "DE75", "data_yaml": "dataset/Distorted/DistEasy_0_75/data.yaml"},
+    {"name": "DE1", "data_yaml": "dataset/Distorted/DistEasy_1/data.yaml"},
+    {"name": "DM25", "data_yaml": "dataset/Distorted/DistMed_0_25/data.yaml"},
+    {"name": "DM50", "data_yaml": "dataset/Distorted/DistMed_0_50/data.yaml"},
+    {"name": "DM75", "data_yaml": "dataset/Distorted/DistMed_0_75/data.yaml"},
+    {"name": "DM1", "data_yaml": "dataset/Distorted/DistMed_1/data.yaml"},
     # {"name": "dataset2", "data.yaml": "dataset/D044/data.yaml"},
 
 ]
-MODEL_NAME = "yolov8n"
+
+MODEL_NAME = "yolo11n.pt"
 OUTPUT_DIR = "runs/train"
 CSV_FILE = "training_results.csv"
 JSON_FILE = "training_results.json"

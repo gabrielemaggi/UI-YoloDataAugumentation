@@ -47,6 +47,8 @@ class Services:
         else:
             raise ValueError("perc_tot deve essere un numero compreso tra 0.0 e 1.0")
 
+        random.seed(4242) # Per riprodurre risultati
+
         self.__init_input_path()
         # self.__copy_yolo_dir()
 
@@ -177,17 +179,21 @@ class Services:
 
             if noise.typology == "motion_blur":
                 ksize = random.randint(0, noise.values[0])
-                print(ksize)
+                print("Motion Blur ks: " + str(ksize))
                 while float(ksize) <= 0e-12:
-                    ksize = random.randint(0, noise.values[0])
+                    odds = [x for x in range(1, noise.values[0]) if x % 2 != 0]
+                    ksize = random.choice(odds)
+                    # ksize = random.randint(1, noise.values[0])
                 angle = random.uniform(-360, 360)
+                if ksize % 2 == 0:
+                    ksize += 1
                 image = apply_motion_blur(image, ksize=ksize, angle=angle)
 
             # Noise
             if noise.typology == "gaussian":
-                print("input: ", noise.values[0])
+                # print("input: ", noise.values[0])
                 std_rand = random.uniform(0, noise.values[0])
-                print(std_rand)
+                # print(std_rand)
                 while std_rand <= 0e-12:
                     std_rand = random.uniform(0, noise.values[0])
                 image = add_gaussian_noise(image, std_dev=std_rand)
