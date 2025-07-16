@@ -32,7 +32,7 @@ def train_and_evaluate(dataset):
     data_yaml = dataset["data_yaml"]
 
     print(f"Training model for {dataset_name}...")
-    model.train(data=data_yaml, epochs=100, imgsz=640, project=OUTPUT_DIR, name=dataset_name)
+    model.train(data=data_yaml, epochs=100, imgsz=640, project=OUTPUT_DIR, name=dataset_name, device=[0,1,2,3])
 
     print(f"Evaluating model for {dataset_name}...")
     metrics = model.val(data=data_yaml, split="test")
