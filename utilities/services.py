@@ -22,6 +22,7 @@ dei disturbi viene eseguita con le funzioni sviluppate.
 
 class Services:
     image_list = []
+    metrics = {"metrics_image": [], "metrics_image_d": []}
     output_path = ""
     input_path = ""
     perc_tot = 1.0
@@ -226,7 +227,10 @@ class Services:
         image = self.__read_file(image_path)
         label = self.__read_label(self.__parse_path(image_path))
         nimage, nlabel = self.__distorsions(noise_data_list, image, label)
-        return image, nimage, label, nlabel
+
+        metrics_prev = self.log_metric(image, nimage, save = False)
+
+        return image, nimage, label, nlabel, metrics_prev
 
     def apply_distortion(self, noise_data_list: list[NoiseData]) -> None:
         """
@@ -247,11 +251,16 @@ class Services:
         # TODO: Parallelizzare
         selected_images = np.random.choice(self.image_list, size=n, replace=False)
 
+
         for image_path in selected_images:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
+            original_image = image.copy()
+
 
             image, label = self.__distorsions(noise_data_list, image, label)
+
+            self.log_metric(original_image, image)
 
             self.__save_image(image, label, os.path.basename(image_path),
                               os.path.basename(self.__parse_path(image_path)))
@@ -268,6 +277,40 @@ class Services:
                 os.path.basename(image_path),
                 os.path.basename(self.__parse_path(image_path))
             )
+
+    def log_metric(self, original_image, distorted_image, save=True):
+        """
+        Calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
+        Args:
+            original_image: The original (unmodified) image.
+            distorted_image: The image after applying distortions.
+        """
+        original_metrics = self.__get_image_metrics(original_image)
+        distorted_metrics = self.__get_image_metrics(distorted_image)
+
+        if save:
+            self.metrics["metrics_image"].append(original_metrics)
+            self.metrics["metrics_image_d"].append(distorted_metrics)
+
+        return {"metrics_image": original_metrics, "metrics_image_d": distorted_metrics}
+
+    def __get_image_metrics(self, image):
+        """
+        Calcola le metriche di distorsione data un immagine
+        Args:
+            image: Input image.
+        Returns:
+            Dictionary containing metrics.
+        """
+
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        contrast = cv2.meanStdDev(gray)[1][0][0]
+        blur = cv2.Laplacian(gray, cv2.CV_64F).var()
+
+        return {
+            "mean_contrast_std": contrast,
+            "blurriness_laplacian_var": blur
+        }
 
     def __copy_yolo_dir(self)  -> None:
         """

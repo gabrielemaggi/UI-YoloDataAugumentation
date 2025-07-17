@@ -4,7 +4,7 @@ import streamlit as st
 import os
 from utilities.noise_data import NoiseData
 from utilities.services import Services
-
+import pandas as pd
 
 # decorator che permette di aprire una nuova finestra
 # di dialogo per inserire il path di output del dataset
@@ -50,6 +50,49 @@ def folder_selector():
             st.toast('Your edited dataset was saved!', icon='😍')
             print("Terminato")
         st.rerun()
+
+
+
+
+def display_metrics(metrics, placeholder):
+        if not metrics["metrics_image"] or not metrics["metrics_image_d"]:
+            placeholder.warning("No metrics available for display.")
+            return
+
+        orig = metrics["metrics_image"][0]
+        dist = metrics["metrics_image_d"][0]
+
+        placeholder.title("Image Distortion Metrics Comparison")
+        placeholder.subheader("📊 Metric Summary")
+
+        col11, col12 = placeholder.columns(2)
+        with col11:
+            col11.metric(
+                label="Original Contrast (Mean Std)",
+                value=f"{orig['mean_contrast_std']:.2f}"
+            )
+            col11.metric(
+                label="Original Sharpness (Laplacian Var)",
+                value=f"{orig['blurriness_laplacian_var']:.2f}"
+            )
+
+        with col12:
+            contrast_delta = dist['mean_contrast_std'] - orig['mean_contrast_std']
+            blur_delta = dist['blurriness_laplacian_var'] - orig['blurriness_laplacian_var']
+
+            col12.metric(
+                label="Distorted Contrast (Mean Std)",
+                value=f"{dist['mean_contrast_std']:.2f}",
+                delta=f"{contrast_delta:.2f}"
+            )
+            col12.metric(
+                label="Distorted Sharpness (Laplacian Var)",
+                value=f"{dist['blurriness_laplacian_var']:.2f}",
+                delta=f"{blur_delta:.2f}"
+            )
+
+
+
 
 @st.dialog("Impossibile eseguire la preview")
 def value_error(msg: str):
@@ -127,6 +170,9 @@ with sx_container:
         st.success("Tutte le funzioni sono state eseguite!")
         # aggiungo la preview con il componente di github
         # devo salvare anche l'immagine che devo presentare.
+with sx_container:
+    metrics_placeholder = st.empty()
+
 
 #############################################
 #############################################
@@ -323,6 +369,7 @@ with st.sidebar:
                 print("Avvio")
 
                 s = Services(st.session_state.input, st.session_state.output_path, st.session_state.perc_tot / 100)
+
                 with st.spinner("Wait for it...", show_time=True):
                     directory_already_exists = False
 
@@ -339,6 +386,8 @@ with st.sidebar:
                     if not directory_already_exists:
                         try:
                             s.apply_distortion(st.session_state.noise_data_list)
+                            display_metrics(s.metrics, metrics_placeholder)
+
                             st.toast('Your edited dataset was saved!', icon='😍')
 
                             st.success("Dataset creato con successo!", icon="✅")
