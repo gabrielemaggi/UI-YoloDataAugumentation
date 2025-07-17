@@ -132,12 +132,15 @@ if "input_error" not in st.session_state:
 # viene creato un container che al suo interno contiene
 # il testo output e un button per andare ad applicare
 # il disturbo alle immagini del dataset.
-def generate_noisy_image(noise_list, imph, noiseph):
+def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
     try:
         s = Services(st.session_state.input, 'dataset/distorted/', 0.5)
-        image, image_noisy, _, _ = s.preview(noise_list)
+        image, image_noisy, _, _, metrics = s.preview(noise_list)
+
         imph.image(image, caption="image")
         noiseph.image(image_noisy, caption="noisy image")
+        display_metrics(metrics, placeh_metric)
+
     except (ValueError, IndexError) as e:
         if isinstance(e, ValueError):
             value_error("### errore nei parametri dei disturbi, impossibile eseguire la preview.")
@@ -156,13 +159,13 @@ with sx_container:
     st.markdown("### Preview")
     original_image = col1.empty()
     processed_image = col2.empty()
-
+    preview_met = st.empty()
 
     preview_button = st.button("get preview", use_container_width=True)
 
     if preview_button:
         # print(st.session_state.noise_data_list)
-        generate_noisy_image(st.session_state.noise_data_list, original_image, processed_image)
+        generate_noisy_image(st.session_state.noise_data_list, original_image, processed_image, preview_met)
         st.balloons()
         # dopo aver premuto il pulsante viene generato un
         # messaggio di success che avverte l'utente della

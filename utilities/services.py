@@ -292,7 +292,7 @@ class Services:
             self.metrics["metrics_image"].append(original_metrics)
             self.metrics["metrics_image_d"].append(distorted_metrics)
 
-        return {"metrics_image": original_metrics, "metrics_image_d": distorted_metrics}
+        return {"metrics_image": [original_metrics], "metrics_image_d": [distorted_metrics]}
 
     def __get_image_metrics(self, image):
         """
