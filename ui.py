@@ -138,7 +138,7 @@ def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
         image, image_noisy, _, _, metrics = s.preview(noise_list)
 
         imph.image(image, caption="image")
-        noiseph.image(image_noisy, caption="noisy image")
+        noiseph.image(image_noisy, caption="noisy image (Worse Case scenario)")
         display_metrics(metrics, placeh_metric)
 
     except (ValueError, IndexError) as e:

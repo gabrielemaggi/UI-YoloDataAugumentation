@@ -62,11 +62,66 @@ def draw_polygon_on_image(image, lines ):
     cv2.waitKey(0)
 
 
+def plot_bounding_boxes(image, labels, class_names=None, color=(0, 255, 0), thickness=2):
+    """
+    Plots bounding boxes on the image from labels in (class, center_x, center_y, h, w) format.
+
+    Args:
+        image (np.array): Image array (H, W, C), BGR or RGB.
+        labels (list or str): List of label strings or path to label file.
+        class_names (list or None): List of class names (optional).
+        color (tuple): Color of the bounding box.
+        thickness (int): Thickness of the bounding box lines.
+
+    Returns:
+        np.array: Image with bounding boxes drawn.
+    """
+    h, w = image.shape[:2]
+
+    if isinstance(labels, str):
+        with open(labels, 'r') as f:
+            label_lines = f.readlines()
+    else:
+        label_lines = labels
+
+    for line in label_lines:
+        parts = line.strip().split()
+        if not parts:
+            continue
+        class_id = int(parts[0])
+        cx, cy, bbox_w, bbox_h = map(float, parts[1:])
+
+        # Convert from normalized to absolute coordinates
+        x1 = int((cx - bbox_w / 2) * w)
+        y1 = int((cy - bbox_h / 2) * h)
+        x2 = int((cx + bbox_w / 2) * w)
+        y2 = int((cy + bbox_h / 2) * h)
+
+        # Draw bounding box
+        cv2.rectangle(image, (x1, y1), (x2, y2), color, thickness)
+
+        # Optional: Draw class label
+        if class_names:
+            label = class_names[class_id]
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.5
+            font_thickness = 1
+
+            # Get text size
+            (text_width, text_height), _ = cv2.getTextSize(label, font, font_scale, font_thickness)
+
+            # Background for text
+            cv2.rectangle(image, (x1, y1 - 20), (x1 + text_width, y1), color, -1)
+            cv2.putText(image, label, (x1, y1 - 5), font, font_scale, (255, 255, 255), font_thickness)
+
+    return image
+
+
 
 # Example usage with placeholder paths
 if __name__ == "__main__":
-    image_path = "dataset/Distorted/images/298_jpg.rf.88fc1b124f1b2859823a1cbe029ecc15.jpg"
-    label_path = "dataset/Distorted/labels/298_jpg.rf.88fc1b124f1b2859823a1cbe029ecc15.txt"
+    image_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/images/11_jpg.rf.95ffcf536dcb82ba8513241de50e17d6.jpg"
+    label_path = "/run/media/gabriele/discone/Files/Magistrale/ArchitettureDati/src/dataset/BrainTumor/BrainTumorYolov11/train/labels/11_jpg.rf.95ffcf536dcb82ba8513241de50e17d6.txt"
 
     image = cv2.imread(image_path)
     try:
@@ -76,6 +131,9 @@ if __name__ == "__main__":
         print(f"Error: File not found at {label_path}")
         exit()
 
-    # rotated_image, rotated_label = rotate_image_and_label(image, labels, 10.2)
-    # print(rotated_label)
-    draw_polygon_on_image(image, labels)
+    rotated_image, rotated_label = rotate_image_and_label(image, labels, 50)
+
+    draw_polygon_on_image(rotated_image, rotated_label)
+    bb = plot_bounding_boxes(rotated_image, rotated_label)
+    cv2.imshow("Centro di gravita", bb)
+    cv2.waitKey(0)

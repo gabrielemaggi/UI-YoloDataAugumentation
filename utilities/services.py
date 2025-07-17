@@ -7,7 +7,7 @@ from disturbs.noise import *
 from disturbs.focus import *
 from disturbs.geometric import *
 
-
+from library.metrics import *
 import random
 import re
 
@@ -153,7 +153,7 @@ class Services:
         return label_path
 
     def __distorsions(self, noise_data_list: list[NoiseData], image: cv2.typing.MatLike,
-                      label: Union[list[str], str]) -> (cv2.typing.MatLike, Union[list[str], str]):
+                      label: Union[list[str], str], prev=False) -> (cv2.typing.MatLike, Union[list[str], str]):
         """
         Questo metodo permette di applicare le distorsioni definite nel modulo library. Non tutti i parametri dei metodi
         presentati in quel modulo saranno modificabili a causa di scelte implementative meglio descritte nella relazione.
@@ -168,8 +168,13 @@ class Services:
         for noise in noise_data_list:
             if noise.typology == "lightness":
                 meanpoint = (noise.values[0] + noise.values[1]) // 2
+
                 min_v = random.randint(noise.values[0], meanpoint)
                 max_v = random.randint(meanpoint + 1, noise.values[1])
+                if prev:
+                    min_v = noise.values[0]
+                    max_v = noise.values[1]
+
                 image = contrast_correction(image, out_min=min_v, out_max=max_v)
 
             # Blur
@@ -177,10 +182,17 @@ class Services:
                 sigma = random.uniform(0, noise.values[0])
                 while sigma <= 0e-12:
                     sigma = random.uniform(0, noise.values[0])
+
+                if prev:
+                    sigma = noise.values[0]
+
                 image = apply_focus_blur(image, sigma=sigma)
 
             if noise.typology == "motion_blur":
                 ksize = random.randint(0, noise.values[0])
+                if prev:
+                    ksize = noise.values[0]
+
                 print("Motion Blur ks: " + str(ksize))
                 while float(ksize) <= 0e-12:
                     odds = [x for x in range(1, noise.values[0]) if x % 2 != 0]
@@ -195,6 +207,8 @@ class Services:
             if noise.typology == "gaussian":
                 # print("input: ", noise.values[0])
                 std_rand = random.uniform(0, noise.values[0])
+                if prev:
+                    std_rand = noise.values[0]
                 # print(std_rand)
                 while std_rand <= 0e-12:
                     std_rand = random.uniform(0, noise.values[0])
@@ -202,6 +216,9 @@ class Services:
 
             if noise.typology == "salt_pepper":
                 amount = random.uniform(0.0, noise.values[0])
+                if prev:
+                    amount = noise.values[0]
+
                 while amount <= 0e-12:
                     amount = random.uniform(0, noise.values[0])
                 image = add_salt_and_pepper_noise(image, amount=amount)
@@ -209,6 +226,8 @@ class Services:
             # Geometry
             if noise.typology == "geometric":
                 angle = random.uniform(-noise.values[0], noise.values[0])
+                if prev:
+                    angle = noise.values[0]
                 image, label = rotate_image_and_label(image, label, angle=angle)
 
         return image, label
@@ -227,11 +246,12 @@ class Services:
         # print(image_path)
         image = self.__read_file(image_path)
         label = self.__read_label(self.__parse_path(image_path))
-        nimage, nlabel = self.__distorsions(noise_data_list, image, label)
+        nimage, nlabel = self.__distorsions(noise_data_list, image, label, True)
 
         metrics_prev = self.log_metric(image, nimage, save = False)
 
         return image, nimage, label, nlabel, metrics_prev
+
 
     def apply_distortion(self, noise_data_list: list[NoiseData]) -> None:
         """
@@ -305,11 +325,12 @@ class Services:
         """
 
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        contrast = cv2.meanStdDev(gray)[1][0][0]
-        blur = cv2.Laplacian(gray, cv2.CV_64F).var()
+
+        cont = contrast(gray)
+        blur = focus(gray)
 
         return {
-            "mean_contrast_std": contrast,
+            "mean_contrast_std": cont,
             "blurriness_laplacian_var": blur
         }
 
