@@ -274,15 +274,9 @@ with st.sidebar:
             gaussian_noise = st.toggle("### Gaussian Noise", key="toggle_gs",
                                        help="Toggle the application of Gaussian Noise")
             if gaussian_noise:
-                gn_std = st.slider("MAX: Deviazione standard", 0.0, 100.0, step=0.1, key="gs_std")
-
-                if gn_std == 0.0:
-                    st.session_state.input_error = False
-                    st.error("La deviazione standard deve essere maggiore di 0", icon="❌")
-                else:
-                    st.session_state.input_error = True
-                    gaussian_noise_data = NoiseData("gaussian", [gn_std])
-                    st.session_state.noise_data_list.append(gaussian_noise_data)
+                gn_std = st.slider("MAX: Deviazione standard", 0.1, 100.0, step=0.1, key="gs_std")
+                gaussian_noise_data = NoiseData("gaussian", [gn_std], 4)
+                st.session_state.noise_data_list.append(gaussian_noise_data)
 
         # container che contiene due slider. Il primo che permette di
         # specificare la percentuale di immagini a cui applicare il
@@ -294,26 +288,22 @@ with st.sidebar:
                                     help="Toggle the application of Salt Pepper")
             if salt_pepper:
                 sp_amt = st.slider("Quantità MAX (millesimi)", 0.0, 1.0, key="sp_std")
-                salt_and_pepper_noise_data = NoiseData("salt_pepper", [sp_amt])
+                salt_and_pepper_noise_data = NoiseData("salt_pepper", [sp_amt], 5)
                 st.session_state.noise_data_list.append(salt_and_pepper_noise_data)
 
         with st.container(border=True):
             gauss_blur = st.toggle("### Focus Blur", key="toggle_gaussblur",
                                    help="Toggle the application of Gaussian Blur")
             if gauss_blur:
-                sigma_gb = st.slider("Sigma MAX", 0.0, 50.0, key="sigma_gb")
-
-                if sigma_gb == 0:
-                    st.error("La sigma deve essere maggiore di 0", icon="❌")
-                else:
-                    gaussian_blur_noise_data = NoiseData("focus_blur", [sigma_gb])
-                    st.session_state.noise_data_list.append(gaussian_blur_noise_data)
+                sigma_gb = st.slider("Sigma MAX", 0.1, 50.0, step=0.1, key="sigma_gb")
+                gaussian_blur_noise_data = NoiseData("focus_blur", [sigma_gb], 2)
+                st.session_state.noise_data_list.append(gaussian_blur_noise_data)
 
         with st.container(border=True):
             motion_blur = st.toggle("### Motion Blur", key="toggle_fb", help="Toggle the application of Motion Blur")
             if motion_blur:
                 kernel = st.slider("Quantità di movimento MAX", 1, 199, step=2, key="kernel")
-                motion_blur_noise_data = NoiseData("motion_blur", [kernel])
+                motion_blur_noise_data = NoiseData("motion_blur", [kernel], 3)
                 st.session_state.noise_data_list.append(motion_blur_noise_data)
 
         with st.container(border=True):
@@ -321,29 +311,29 @@ with st.sidebar:
             if lightness:
                 values = st.slider("Quantità Lightness MIN - MAX", 0, 255, (25, 200), key="values")
                 # st.write('Values:', values)
-                lightness_noise_data = NoiseData("lightness", values)
+                lightness_noise_data = NoiseData("lightness", values, 1)
                 st.session_state.noise_data_list.append(lightness_noise_data)
 
         with st.container(border=True):
             geometric = st.toggle("### Geometric", key="toggle_gm", help="Toggle the application of geometric")
             if geometric:
                 angle = st.slider("Angolo MAX", 0, 360, key="angle")
-                geometric_noise_data = NoiseData("geometric", [angle])
+                geometric_noise_data = NoiseData("geometric", [angle], 6)
                 st.session_state.noise_data_list.append(geometric_noise_data)
 
-    with st.container(border=True):
+    with st.form(border=True, clear_on_submit=True, enter_to_submit=False, key="create_dataset"):
         ###
         st.title("📁 Selettore posizione Dataset")
         # casella testuale di input che permette di
         # inserire il path alla cartella che conterrà
         # le immagini con disturbi del dataset.
         output_path = st.text_input("Cartella di Output",
-                                    value=st.session_state.get('output_path', ''),
                                     placeholder="/path/to/your/folder",
                                     help="Inserisci il percorso della cartella per i file di output")
+
         # se viene premuto il pulsante per confermare
         # il percorso viene verificata la correttezza
-        create_dataset_btn = st.button("Crea dataset", use_container_width=True)
+        create_dataset_btn = st.form_submit_button("Crea dataset", use_container_width=True)
 
         if create_dataset_btn:
             valid = True

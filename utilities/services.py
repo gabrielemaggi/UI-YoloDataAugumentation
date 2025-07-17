@@ -165,6 +165,9 @@ class Services:
         Returns: l'immagine e la label con i disturbi applicati.
 
         """
+
+        noise_data_list = sorted(noise_data_list, key=lambda n: n.priority)
+
         for noise in noise_data_list:
             if noise.typology == "lightness":
                 meanpoint = (noise.values[0] + noise.values[1]) // 2
