@@ -27,7 +27,7 @@ class Services:
     input_path = ""
     perc_tot = 1.0
 
-    def __init__(self, image_list: list, output_path: str, perc_tot: float):
+    def __init__(self, image_list: list, output_path: str, perc_tot: float, seed=True):
         """
         Permette la creazione di un oggetto della classe Services.
         Args:
@@ -48,7 +48,8 @@ class Services:
         else:
             raise ValueError("perc_tot deve essere un numero compreso tra 0.0 e 1.0")
 
-        random.seed(4242) # Per riprodurre risultati
+        if seed:
+            random.seed(4242) # Per riprodurre risultati
 
         self.__init_input_path()
         # self.__copy_yolo_dir()

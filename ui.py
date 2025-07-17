@@ -56,23 +56,23 @@ def folder_selector():
 
 def display_metrics(metrics, placeholder):
         if not metrics["metrics_image"] or not metrics["metrics_image_d"]:
-            placeholder.warning("No metrics available for display.")
+            placeholder.warning("Nessuna metrica disponibile.")
             return
 
         orig = metrics["metrics_image"][0]
         dist = metrics["metrics_image_d"][0]
 
-        placeholder.title("Image Distortion Metrics Comparison")
-        placeholder.subheader("📊 Metric Summary")
+        placeholder.title("Confronto distorsioni immagine")
+        placeholder.subheader("Summary metriche:")
 
         col11, col12 = placeholder.columns(2)
         with col11:
             col11.metric(
-                label="Original Contrast (Mean Std)",
+                label="Contrasto originale (Mean Std)",
                 value=f"{orig['mean_contrast_std']:.2f}"
             )
             col11.metric(
-                label="Original Sharpness (Laplacian Var)",
+                label="Sharpness originale (Laplacian Var)",
                 value=f"{orig['blurriness_laplacian_var']:.2f}"
             )
 
@@ -81,7 +81,7 @@ def display_metrics(metrics, placeholder):
             blur_delta = dist['blurriness_laplacian_var'] - orig['blurriness_laplacian_var']
 
             col12.metric(
-                label="Distorted Contrast (Mean Std)",
+                label="Contrasto applicate le distorsioni (Mean Std)",
                 value=f"{dist['mean_contrast_std']:.2f}",
                 delta=f"{contrast_delta:.2f}"
             )
@@ -134,7 +134,7 @@ if "input_error" not in st.session_state:
 # il disturbo alle immagini del dataset.
 def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
     try:
-        s = Services(st.session_state.input, 'dataset/distorted/', 0.5)
+        s = Services(st.session_state.input, 'dataset/distorted/', 0.5, seed=False)
         image, image_noisy, _, _, metrics = s.preview(noise_list)
 
         imph.image(image, caption="image")
