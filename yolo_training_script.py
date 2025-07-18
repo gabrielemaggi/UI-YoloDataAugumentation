@@ -23,7 +23,6 @@ DATASETS = [
     {"name": "DH50", "data_yaml": "dataset/Distorted/DF50/data.yaml"},
     {"name": "DH75", "data_yaml": "dataset/Distorted/DF75/data.yaml"},
     {"name": "DH100", "data_yaml": "dataset/Distorted/DF100/data.yaml"},
-
 ]
 
 MODEL_NAME = "yolo11n.pt"
@@ -45,6 +44,7 @@ def train_and_evaluate(dataset):
                 project=OUTPUT_DIR,
                 name=dataset_name,
                 cache=True,
+                seed=4242,
                 device=[0,1,2,3])
 
     print(f"Evaluating model for {dataset_name}...")
