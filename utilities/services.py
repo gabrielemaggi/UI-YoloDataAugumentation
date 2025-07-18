@@ -291,6 +291,14 @@ class Services:
         for image_path in selected_images:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
+
+            if isinstance(label, str):
+                if label == None or label == '':
+                    continue
+            if isinstance(label, list):
+                if len(label) == 0:
+                    continue
+
             original_image = image.copy()
 
 
@@ -307,6 +315,14 @@ class Services:
         for image_path in oimages:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
+
+            if isinstance(label, str):
+                if label == None or label == '':
+                    continue
+            if isinstance(label, list):
+                if len(label) == 0:
+                    continue
+
             self.__save_image(
                 image,
                 label,

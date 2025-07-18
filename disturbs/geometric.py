@@ -1,6 +1,7 @@
 from typing import Union
 
 import cv2
+from networkx.algorithms.isolate import is_isolate
 
 """
 Description: Modulo per ruotare un'immagine sfruttando openCV2.
@@ -23,6 +24,8 @@ def rotate_image_and_label(image: cv2.typing.MatLike, labels: Union[list[str], s
     Returns:
         l'immagine e la label ruotate.
     """
+
+
     parts = labels[0].strip().split()
     coords = list(map(float, parts[1:]))
     if len(coords) == 4:
