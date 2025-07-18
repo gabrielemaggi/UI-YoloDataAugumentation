@@ -125,6 +125,7 @@ if "input_error" not in st.session_state:
     st.session_state.input_error = True
 
 
+
 #############################################
 #############################################
 ############# Colonna Destra ################
@@ -142,8 +143,9 @@ def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
 
         image, image_noisy, label, label_noisy, metrics = s.preview(noise_list)
 
-        image = plot_label(image, label)
-        image_noisy = plot_label(image_noisy, label_noisy)
+        if st.session_state.show_label_on_preview:
+            image = plot_label(image, label)
+            image_noisy = plot_label(image_noisy, label_noisy)
 
         imph.image(image, caption="image")
         noiseph.image(image_noisy, caption="noisy image (Worse Case scenario)")
@@ -170,6 +172,12 @@ with sx_container:
     preview_met = st.empty()
 
     preview_button = st.button("get preview", use_container_width=True)
+    toggle_label = st.toggle("### Show Label", key="toggle_label",
+                             help="Toggle the label")
+    if toggle_label:
+        st.session_state.show_label_on_preview = True
+    else:
+        st.session_state.show_label_on_preview = False
 
     if preview_button:
         # print(st.session_state.noise_data_list)
