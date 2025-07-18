@@ -15,8 +15,7 @@ def draw_polygon_on_image(image: cv2.typing.MatLike, label: Union[list[str], str
     """
 
     if image is None:
-        print(f"Impossibile caricare l'immagine da: {image_path}")
-        return
+        raise ValueError(f"Impossibile caricare l'immagine da: {image_path}")
 
     img_height, img_width = image.shape[:2]
 
@@ -100,8 +99,8 @@ def plot_bounding_boxes(image: cv2.typing.MatLike, label: Union[list[str], str])
 
 # Example usage with placeholder paths
 if __name__ == "__main__":
-    image_path = "./dataset/BrainTumor/BrainTumorYolov8/test/images/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.jpg"
-    label_path = "./dataset/BrainTumor/BrainTumorYolov8/test/labels/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.txt"
+    image_path = "dataset/BrainTumor/BrainTumorYolov8/test/images/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.jpg"
+    label_path = "dataset/BrainTumor/BrainTumorYolov8/test/labels/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.txt"
 
     image = cv2.imread(image_path)
     try:
@@ -113,7 +112,7 @@ if __name__ == "__main__":
 
     rotated_image, rotated_label = rotate_image_and_label(image, labels, 50)
 
-    draw_polygon_on_image(rotated_image, rotated_label)
-    bb = plot_bounding_boxes(rotated_image, rotated_label)
+    bb = draw_polygon_on_image(rotated_image, rotated_label)
+    #bb = plot_bounding_boxes(rotated_image, rotated_label)
     cv2.imshow("Centro di gravita", bb)
     cv2.waitKey(0)
