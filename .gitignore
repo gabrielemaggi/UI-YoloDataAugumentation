@@ -122,3 +122,4 @@ dataset/
 /yolo_training_script.py
 /preview/
 /source/
+runs/*
