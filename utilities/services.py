@@ -316,11 +316,11 @@ class Services:
 
     def log_metric(self, original_image, distorted_image, save=True):
         """
-        Calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
+        Questo metodo calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
 
         Args:
-            original_image: The original (unmodified) image.
-            distorted_image: The image after applying distortions.
+            original_image: l'immagine senza disturbi.
+            distorted_image: la stessa immagine precedente con i disturbi applicati.
 
         Returns:
             un dizionario che contiene le metriche dell'immagine originale e l'immagine a cui sono stati applicati i
@@ -358,6 +358,7 @@ class Services:
         """
         Questo metodo permette di copiare una directory yolo presente nel sistema all'interno dell'output path
         specificato nel costruttore.
+
         Returns:
 
         """
