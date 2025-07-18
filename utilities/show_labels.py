@@ -1,4 +1,5 @@
 from disturbs.geometric import *
+import numpy as np
 
 def draw_polygon_on_image(img: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
     """

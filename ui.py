@@ -121,9 +121,6 @@ if "show_selector" not in st.session_state:
 if "folder_selected" not in st.session_state:
     st.session_state.folder_selected = False
 
-if "input_error" not in st.session_state:
-    st.session_state.input_error = True
-
 
 
 #############################################
@@ -148,7 +145,7 @@ def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
             image_noisy = plot_label(image_noisy, label_noisy)
 
         imph.image(image, caption="image")
-        noiseph.image(image_noisy, caption="noisy image (Worse Case scenario)")
+        noiseph.image(image_noisy, caption="noisy image (Peggior scenario)")
         display_metrics(metrics, placeh_metric)
 
     except (ValueError, IndexError) as e:
@@ -160,9 +157,6 @@ def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
 
 sx_container = st.container()
 
-if not st.session_state.input_error:
-    with sx_container:
-        st.button("hello")
 
 with sx_container:
     col1, col2 = st.columns(2)
@@ -207,50 +201,53 @@ with st.sidebar:
     # casella testuale di input che permette di
     # inserire il path alla cartella che contiene
     # le immagini del dataset.
-    input_path = st.text_input("Cartella di Input",
-                               value=st.session_state.get('input_path', ''),
-                               placeholder="/path/to/your/folder",
-                               help="Inserisci il percorso della cartella contenente i file di input")
+    with st.form(key="form_input_path", border=False):
+        input_path = st.text_input("Cartella di Input",
+                                   value=st.session_state.get('input_path', ''),
+                                   placeholder="/path/to/your/folder",
+                                   help="Inserisci il percorso della cartella contenente i file di input")
+        st.form_submit_button("Conferma percorso")
 
-    # viene controllata la correttezza del path
-    # inserito.
-    if input_path:
+        # viene controllata la correttezza del path
+        # inserito.
+        if input_path:
 
-        # se non esiste viene mostrato un errore
-        # sotto la casella testuale di input
-        if not os.path.exists(input_path):
-            st.error("La cartella di input non esiste", icon="❌")
+            # se non esiste viene mostrato un errore
+            # sotto la casella testuale di input
+            if not os.path.exists(input_path):
+                st.error("La cartella di input non esiste", icon="❌")
 
-        # se la cartella esiste vengono create due liste,
-        # la prima permette di specificare le estensioni
-        # accettate, la seconda conterrà tutte le immagini
-        # contenute nel path che rispettano le estensioni
-        # specificate.
-        else:
-            image_extensions = ("*.jpg", "*.jpeg", "*.png", "*.bmp")
-            image_files = []
-            for ext in image_extensions:
-                image_files.extend(glob(os.path.join(input_path, ext)))
-
-            # se il path specificato non contiene immagini  o
-            # contiene immagini con estensioni non supportate
-            # viene mostrato un warning sotto la casella testuale.
-            if not image_files:
-                st.warning("Nessuna immagine trovata nella cartella.", icon="⚠️")
-
-            # altrimente viene confermato il caricamento
-            # e viene mostrata la prima immagine caricata
-            # nella colonna di destra.
+            # se la cartella esiste vengono create due liste,
+            # la prima permette di specificare le estensioni
+            # accettate, la seconda conterrà tutte le immagini
+            # contenute nel path che rispettano le estensioni
+            # specificate.
             else:
-                st.session_state.input = image_files
+                image_extensions = ("*.jpg", "*.jpeg", "*.png", "*.bmp")
+                image_files = []
 
-                st.subheader("Immagini Caricate:")
-                # if len(image_files) > 0:
-                # img_file = image_files[0]
-                # st.session_state.noisy_img = image_files[0]
+                for ext in image_extensions:
+                    image_files.extend(glob(os.path.join(input_path, ext)))
 
-                # col1.image(img_file, caption=os.path.basename(img_file))
-                # col2.image(st.session_state.noisy_img, caption="noisy image", width=320)
+                # se il path specificato non contiene immagini  o
+                # contiene immagini con estensioni non supportate
+                # viene mostrato un warning sotto la casella testuale.
+                if not image_files:
+                    st.warning("Nessuna immagine trovata nella cartella.", icon="⚠️")
+
+                # altrimente viene confermato il caricamento
+                # e viene mostrata la prima immagine caricata
+                # nella colonna di destra.
+                else:
+                    st.session_state.input = image_files
+
+                    st.subheader("Immagini Caricate:")
+                    # if len(image_files) > 0:
+                    # img_file = image_files[0]
+                    # st.session_state.noisy_img = image_files[0]
+
+                    # col1.image(img_file, caption=os.path.basename(img_file))
+                    # col2.image(st.session_state.noisy_img, caption="noisy image", width=320)
 
     # container nella sidebar che contiene lo
     # slider per selezionare la percentuale di
@@ -365,6 +362,12 @@ with st.sidebar:
                 if not os.access(output_path, os.W_OK):
                     st.error("Non hai i permessi di scrittura nella cartella di output", icon="❌")
                     valid = False
+
+            print(len(st.session_state.input))
+
+            if len(st.session_state.input) == 0:
+                st.error("Specificare il path della cartella di input")
+                valid = False
 
             # se il path è esiste e si hanno i permesso viene
             # inserito l'output nella sessione.
