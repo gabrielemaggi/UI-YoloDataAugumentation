@@ -31,7 +31,7 @@ class NoiseData:
     @property
     def typology(self):
         """
-        questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
+        Questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
         Returns: stringa con la tipologia del rumore.
         """
         return self.__types
@@ -40,7 +40,7 @@ class NoiseData:
     @typology.setter
     def typology(self, t: str):
         """
-        questo metodo permette di impostare la tipologia di rumore che dovrà essere applicato
+        Questo metodo permette di impostare la tipologia di rumore che dovrà essere applicato
         Args:
             t: la stringa che contiene la tipologia di rumore, deve essere in noise_list.
 
@@ -56,7 +56,7 @@ class NoiseData:
     @property
     def values(self):
         """
-        questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
+        Questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
         Returns: una lista che contiene tutti i valori da impostare.
 
         """
@@ -66,7 +66,7 @@ class NoiseData:
     @values.setter
     def values(self, values: list):
         """
-        questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
+        Questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
         disturbi.
         Args:
             values: una lista con tutti i parametri da impostare.
