@@ -7,15 +7,22 @@ from datetime import datetime
 
 
 DATASETS = [
-    {"name": "DE25", "data_yaml": "dataset/Distorted/DistEasy_0_25/data.yaml"},
-    {"name": "DE50", "data_yaml": "dataset/Distorted/DistEasy_0_50/data.yaml"},
-    {"name": "DE75", "data_yaml": "dataset/Distorted/DistEasy_0_75/data.yaml"},
-    {"name": "DE1", "data_yaml": "dataset/Distorted/DistEasy_1/data.yaml"},
-    {"name": "DM25", "data_yaml": "dataset/Distorted/DistMed_0_25/data.yaml"},
-    {"name": "DM50", "data_yaml": "dataset/Distorted/DistMed_0_50/data.yaml"},
-    {"name": "DM75", "data_yaml": "dataset/Distorted/DistMed_0_75/data.yaml"},
-    {"name": "DM1", "data_yaml": "dataset/Distorted/DistMed_1/data.yaml"},
-    # {"name": "dataset2", "data.yaml": "dataset/D044/data.yaml"},
+    {"name": "Ground Truth", "data_yaml": "dataset/Distorted/DE0/data.yaml"},
+    {"name": "DE25", "data_yaml": "dataset/Distorted/DE25/data.yaml"},
+    {"name": "DE50", "data_yaml": "dataset/Distorted/DE50/data.yaml"},
+    {"name": "DE75", "data_yaml": "dataset/Distorted/DE75/data.yaml"},
+    {"name": "DE100", "data_yaml": "dataset/Distorted/DE100/data.yaml"},
+
+
+    {"name": "DM25", "data_yaml": "dataset/Distorted/DM25/data.yaml"},
+    {"name": "DM50", "data_yaml": "dataset/Distorted/DM50/data.yaml"},
+    {"name": "DM75", "data_yaml": "dataset/Distorted/DM75/data.yaml"},
+    {"name": "DM1", "data_yaml": "dataset/Distorted/DM100/data.yaml"},
+
+    {"name": "DH25", "data_yaml": "dataset/Distorted/DF25/data.yaml"},
+    {"name": "DH50", "data_yaml": "dataset/Distorted/DF50/data.yaml"},
+    {"name": "DH75", "data_yaml": "dataset/Distorted/DF75/data.yaml"},
+    {"name": "DH1", "data_yaml": "dataset/Distorted/DF100/data.yaml"},
 
 ]
 
