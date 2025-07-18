@@ -1,23 +1,23 @@
 from disturbs.geometric import *
 
-def draw_polygon_on_image(image: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
+def draw_polygon_on_image(img: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
     """
     Questo metodo permette di disegnare il poligono che identifica un oggetto all'interno di un'immagine.
     La label deve essere nel seguente formato: (class x_1 y_1 x_2 y_2 ... x_n y_n), ciascuna
     coordinata deve essere normalizzata [0, 1].
 
     Parameters:
-        image: l'immagine a cui aggiungere la label.
+        img: l'immagine a cui aggiungere la label.
         label: una label o una lista di label con il seguente formato: (class x_1 y_1 x_2 y_2 ... x_n y_n)
         da rappresentare nell'immagine.
 
     Returns: l'immagine con la/le labels
     """
 
-    if image is None:
+    if img is None:
         raise ValueError(f"Impossibile caricare l'immagine da: {image_path}")
 
-    img_height, img_width = image.shape[:2]
+    img_height, img_width = img.shape[:2]
 
     for line in label:
         line = line.strip()
@@ -49,30 +49,30 @@ def draw_polygon_on_image(image: cv2.typing.MatLike, label: Union[list[str], str
         pts_array = np.array(points, dtype=np.int32).reshape((-1, 1, 2))
 
         cv2.polylines(
-            image,
+            img,
             [pts_array],
             isClosed=True,
             color=(0, 255, 0),  # Green
             thickness=2
         )
 
-    return image
+    return img
 
 
-def plot_bounding_boxes(image: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
+def draw_bounding_boxes(img: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
     """
     Questo metodo permette di disegnare le label quadrate o rettangolari all'interno dell'immagine. La label deve essere 
     contenuta in un file testuale nel seguente formato: (class centro_x centro_y height width) ciascuna
     coordinata deve essere normalizzata [0, 1].
 
     Args:
-        image: l'immagine a cui aggiungere la label
+        img: l'immagine a cui aggiungere la label
         label: una label o una lista di label con il seguente formato: (class centro_x centro_y height width)
         da rappresentare nell'immagine.
 
     Returns: l'immagine con la/le label.
     """
-    h, w = image.shape[:2]
+    h, w = img.shape[:2]
 
     if isinstance(label, str):
         with open(label, 'r') as f:
@@ -91,16 +91,23 @@ def plot_bounding_boxes(image: cv2.typing.MatLike, label: Union[list[str], str])
         x2 = int((cx + bbox_w / 2) * w)
         y2 = int((cy + bbox_h / 2) * h)
 
-        cv2.rectangle(image, (x1, y1), (x2, y2), color=(0, 255, 0), thickness=2)
+        cv2.rectangle(img, (x1, y1), (x2, y2), color=(0, 255, 0), thickness=2)
 
-    return image
+    return img
 
+def plot_label(img: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typing.MatLike:
+    parts = label[0].strip().split()
+    coords = list(map(float, parts[1:]))
+    if len(coords) == 4:
+        return draw_bounding_boxes(img, label)
+    else:
+        return draw_polygon_on_image(img, label)
 
 
 # Example usage with placeholder paths
 if __name__ == "__main__":
-    image_path = "dataset/BrainTumor/BrainTumorYolov8/test/images/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.jpg"
-    label_path = "dataset/BrainTumor/BrainTumorYolov8/test/labels/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.txt"
+    image_path = "../dataset/BrainTumor/BrainTumorYolov11/test/images/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.jpg"
+    label_path = "../dataset/BrainTumor/BrainTumorYolov11/test/labels/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.txt"
 
     image = cv2.imread(image_path)
     try:

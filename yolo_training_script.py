@@ -17,12 +17,12 @@ DATASETS = [
     {"name": "DM25", "data_yaml": "dataset/Distorted/DM25/data.yaml"},
     {"name": "DM50", "data_yaml": "dataset/Distorted/DM50/data.yaml"},
     {"name": "DM75", "data_yaml": "dataset/Distorted/DM75/data.yaml"},
-    {"name": "DM1", "data_yaml": "dataset/Distorted/DM100/data.yaml"},
+    {"name": "DM100", "data_yaml": "dataset/Distorted/DM100/data.yaml"},
 
     {"name": "DH25", "data_yaml": "dataset/Distorted/DF25/data.yaml"},
     {"name": "DH50", "data_yaml": "dataset/Distorted/DF50/data.yaml"},
     {"name": "DH75", "data_yaml": "dataset/Distorted/DF75/data.yaml"},
-    {"name": "DH1", "data_yaml": "dataset/Distorted/DF100/data.yaml"},
+    {"name": "DH100", "data_yaml": "dataset/Distorted/DF100/data.yaml"},
 
 ]
 

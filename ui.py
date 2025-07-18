@@ -5,6 +5,10 @@ import os
 from utilities.noise_data import NoiseData
 from utilities.services import Services
 import pandas as pd
+from utilities.show_labels import *
+
+from utilities.show_labels import plot_label
+
 
 # decorator che permette di aprire una nuova finestra
 # di dialogo per inserire il path di output del dataset
@@ -135,7 +139,11 @@ if "input_error" not in st.session_state:
 def generate_noisy_image(noise_list, imph, noiseph, placeh_metric):
     try:
         s = Services(st.session_state.input, 'dataset/distorted/', 0.5, seed=False)
-        image, image_noisy, _, _, metrics = s.preview(noise_list)
+
+        image, image_noisy, label, label_noisy, metrics = s.preview(noise_list)
+
+        image = plot_label(image, label)
+        image_noisy = plot_label(image_noisy, label_noisy)
 
         imph.image(image, caption="image")
         noiseph.image(image_noisy, caption="noisy image (Worse Case scenario)")
