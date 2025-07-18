@@ -36,6 +36,9 @@ class Services:
             perc_tot: la percentuale di immagini che dovranno contenere disturbi. Deve essere un numero compreso
             nell'intervallo [0, 1]. Se il numero specificato è compreso nell'intervallo [0, 100] verrà convertito
             nell'intervallo [0, 1].
+
+        Raises:
+            ValueError: se il parametro perc_tot non è un numero compreso tra 0 e 1.
         """
         self.image_list = image_list
 
@@ -60,6 +63,10 @@ class Services:
         Args:
             input_path: il path di input dell'immagine da caricare.
 
+        Raises:
+            FileNotFoundError: se l'input_path non esiste oppure non contiene immagini.
+            ValueError: se l'immagine trovata nel path non è valida o non leggibile.
+
         Returns: l'immagine caricata in memoria sottoforma di matrice.
 
         """
@@ -81,21 +88,23 @@ class Services:
             raise ValueError(f"Immagine non valida o non leggibile: {image_path}")
         return image
 
-    def __read_label(self, label_path: str) -> str:
+    def __read_label(self, label_path: str) -> list[str]:
         """
         Questo metodo permette di caricare la label di un'immagine.
         Args:
             label_path: il path di input della label da caricare.
 
-        Returns: una stringa contenente la label caricata in memoria.
+        Returns: una lista contenente la/le label caricate in memoria.
 
         """
+
         try:
             with open(label_path, 'r') as f:
                 labels = [line.strip() for line in f if line.strip()]
         except FileNotFoundError:
             print(f"Error: File not found at {label_path}")
             exit()
+
         return labels
 
     def __save_image(self, image: cv2.typing.MatLike, label: Union[str, list], filename_image: str,
@@ -107,6 +116,9 @@ class Services:
             label: la/le label relativa/e all'immagine da salvare.
             filename_image: il nome del file in cui verrà salvata l'immagine.
             filename_label: il nome del/dei file in cui verrò salvata la label.
+
+        Raises:
+            IOError: se si presenta un errore durante il salvataggio dell'immagine.
 
         Returns:
 
@@ -305,9 +317,14 @@ class Services:
     def log_metric(self, original_image, distorted_image, save=True):
         """
         Calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
+
         Args:
             original_image: The original (unmodified) image.
             distorted_image: The image after applying distortions.
+
+        Returns:
+            un dizionario che contiene le metriche dell'immagine originale e l'immagine a cui sono stati applicati i
+            disturbi.
         """
         original_metrics = self.__get_image_metrics(original_image)
         distorted_metrics = self.__get_image_metrics(distorted_image)
@@ -322,9 +339,9 @@ class Services:
         """
         Calcola le metriche di distorsione data un immagine
         Args:
-            image: Input image.
+            image: l'immagine in input.
         Returns:
-            Dictionary containing metrics.
+            un dizionario che contiene le metriche che riguardano l'immagine con il rumore.
         """
 
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -358,7 +375,7 @@ class Services:
         if os.path.exists(data_yml_path):
             shutil.copy(data_yml_path, self.output_path)
         else:
-            print(f"Warning: 'data.yml' not found in '{self.input_path}'.")
+            print(f"Warning: 'data.yml' non trovato in '{self.input_path}'.")
 
         for dir_name in ['test', 'valid']:
             src_dir = os.path.join(self.input_path, dir_name)
@@ -368,7 +385,7 @@ class Services:
                 shutil.copytree(src_dir, dst_dir)
 
             else:
-                print(f"Warning: '{dir_name}' directory not found in '{self.input_path}'.")
+                print(f"Warning: '{dir_name}' directory non trovata in '{self.input_path}'.")
 
         self.output_path = distorted_dir
 

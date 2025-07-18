@@ -44,6 +44,9 @@ class NoiseData:
         Args:
             t: la stringa che contiene la tipologia di rumore, deve essere in noise_list.
 
+        Raises:
+            ValueError: se la tipologia del rumore, t, non è presente all'interno di ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "geometric"]
+
         Returns:
 
         """
@@ -57,6 +60,7 @@ class NoiseData:
     def values(self):
         """
         Questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
+
         Returns: una lista che contiene tutti i valori da impostare.
 
         """
@@ -68,8 +72,16 @@ class NoiseData:
         """
         Questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
         disturbi.
+
         Args:
             values: una lista con tutti i parametri da impostare.
+
+        Raises:
+            TypeError: se values non è una lista.
+            ValueError: se qualche parametro presente all'interno di values non è corretto o permesso, infatti, non i
+            parametri modificabili all'interno dei metodi che applicano i disturbi sono stati sfruttati. Le scelte che
+            hanno portato a questa decisione sono descritte nella documentazione. Il messaggio a schermo quando verrà
+            sollevata l'eccezione spiega a che tipologia di disturbo si riferisce l'errore.
 
         Returns:
 
@@ -118,9 +130,13 @@ class NoiseData:
     @priority.setter
     def priority(self, p: int):
         """
-        Questo metodo permette di impostare il livello di priorità associato ad un disturbo.
+        Questo metodo permette di impostare il livello di priorità associato a un disturbo.
         Args:
             p: il valore di priorità da impostare.
+
+        Raises:
+            TypeError: se il parametro p non è un intero.
+            ValueError: se la priorità specificata dal parametro p non è maggiore di 0.
 
         Returns:
 
@@ -131,4 +147,4 @@ class NoiseData:
             else:
                 raise ValueError("priority deve essere un valore maggiore di 0.")
         else:
-            raise ValueError("priority deve essere un int.")
+            raise TypeError("priority deve essere un int.")

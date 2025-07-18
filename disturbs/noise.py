@@ -9,21 +9,20 @@ import numpy as np
 import random
 
 
-def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float] = 0, std_dev: Union[int, float] = 25) -> cv2.typing.MatLike:
+def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float] = 0,
+                       std_dev: Union[int, float] = 25) -> cv2.typing.MatLike:
     """
-    Aggiunge rumore Gaussiano ad un'immagine codificata in RGB o scala di grigi.
+    Questo metodo permette di aggiunge rumore Gaussiano ad un'immagine codificata in RGB o scala di grigi.
 
-    :param image: L'immagine a cui applicare il rumore, sotto forma di matrice.
-    :type image: cv2.typing.MatLike
-    :param mean: Media della distribuzione normale del rumore (default: 0).
-    :type mean: int | float, optional
-    :param std_dev: Deviazione standard della distribuzione normale (default: 25). Deve essere > 0.
-    :type std_dev: int | float, optional
+    Args:
+        image: l'immagine a cui applicare il rumore.
+        mean: la media della distribuzione normale.
+        std_dev: la deviazione standard della distribuzione normale.
 
-    :raises ValueError: Se la deviazione standard è minore o uguale a zero.
+    Raises:
+        ValueError: se la deviazione standard è minore o uguale a zero.
 
-    :return: Immagine con rumore Gaussiano aggiunto.
-    :rtype: cv2.typing.MatLike
+    Returns: l'immagine con il rumore gaussiano.
     """
 
     if std_dev <= 0:
@@ -40,13 +39,13 @@ def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float] = 0, s
 
 def add_salt_and_pepper_noise(image: cv2.typing.MatLike, amount: float = 0.4) -> cv2.typing.MatLike:
     """
-    aggiunge rumore Salt & Pepper ad un'immagine codificata in RGB o scala di grigi.
+    Questo metodo permette di aggiungere il rumore Salt & Pepper ad un'immagine codificata in RGB o scala di grigi.
 
-    :param image: l'immagine a cui applicare il rumore, sotto forma di matrice.
-    :param amount: percentuale di pixel da alterare con rumore Salt & Pepper (default: 0.4).
-                   Il valore atteso è una percentuale (es. 0.4 = 0.4%).
+    Args:
+        image: l'immagine a cui applicare il rumore, sotto forma di matrice.
+        amount: la percentuale di pixel da alterare con rumore Salt & Pepper. Il valore atteso è una percentuale (es. 0.4 = 0.4%).
 
-    :return: immagine con rumore Salt & Pepper aggiunto.
+    Returns: l'immagine con il rumore Salt & Pepper aggiunto.
     """
 
     amount = amount / 100
