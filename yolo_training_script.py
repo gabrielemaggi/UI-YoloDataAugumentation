@@ -26,7 +26,7 @@ DATASETS = [
 ]
 
 MODEL_NAME = "yolo11n.pt"
-OUTPUT_DIR = "runs/train"
+OUTPUT_DIR = "runs/train_brain_tumor_2"
 CSV_FILE = "training_results.csv"
 JSON_FILE = "training_results.json"
 
@@ -39,13 +39,21 @@ def train_and_evaluate(dataset):
 
     print(f"Training model for {dataset_name}...")
     model.train(data=data_yaml,
-                epochs=100,
+                epochs=80,
                 imgsz=640,
                 project=OUTPUT_DIR,
                 name=dataset_name,
                 cache=True,
                 seed=4242,
-                batchsize=-1,
+                hsv_h=0.0,
+                hsv_s=0.0,
+                hsv_v=0.0,
+                translate=0.0,
+                scale=0.0,
+                fliplr=0.0,
+                mosaic=0.0,
+                erasing=0.0,
+                auto_augment=None,  
                 device=[0,1,2,3])
 
     print(f"Evaluating model for {dataset_name}...")
