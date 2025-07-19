@@ -7,7 +7,7 @@ from disturbs.noise import *
 from disturbs.focus import *
 from disturbs.geometric import *
 
-from library.metrics import *
+from utilities.metrics import *
 import random
 import re
 
