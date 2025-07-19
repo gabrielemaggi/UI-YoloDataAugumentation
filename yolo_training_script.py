@@ -45,6 +45,7 @@ def train_and_evaluate(dataset):
                 name=dataset_name,
                 cache=True,
                 seed=4242,
+                batchsize=-1,
                 device=[0,1,2,3])
 
     print(f"Evaluating model for {dataset_name}...")
