@@ -9,7 +9,11 @@
 class NoiseData:
     noise_list = ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "geometric"]
 
-    def __init__(self, types: str, values: list):
+    __types = ""
+    __values = []
+    __prior = 0
+
+    def __init__(self, types: str, values: list, p: int):
         """
         Permette la costruzione di un oggetto della classe NoiseData.
         Args:
@@ -17,15 +21,17 @@ class NoiseData:
             nella noise_list.
             values: una lista che contiene i valori che possono essere impostati all'interno dei metodi che applicano
             i disturbi. Sfruttando questa classe non sarà possibile modificare tutti i parametri.
+            p: un valore intero che indica una priorità.
         """
         self.__types = types
         self.__values = values
+        self.__prior = p
 
     # Getter
     @property
     def typology(self):
         """
-        questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
+        Questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
         Returns: stringa con la tipologia del rumore.
         """
         return self.__types
@@ -34,9 +40,12 @@ class NoiseData:
     @typology.setter
     def typology(self, t: str):
         """
-        questo metodo permette di impostare la tipologia di rumore che dovrà essere applicato
+        Questo metodo permette di impostare la tipologia di rumore che dovrà essere applicato
         Args:
             t: la stringa che contiene la tipologia di rumore, deve essere in noise_list.
+
+        Raises:
+            ValueError: se la tipologia del rumore, t, non è presente all'interno di ['gaussian', "salt_pepper", "lightness", "focus_blur", "motion_blur", "geometric"]
 
         Returns:
 
@@ -50,7 +59,8 @@ class NoiseData:
     @property
     def values(self):
         """
-        questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
+        Questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
+
         Returns: una lista che contiene tutti i valori da impostare.
 
         """
@@ -60,10 +70,18 @@ class NoiseData:
     @values.setter
     def values(self, values: list):
         """
-        questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
+        Questo metodo permette di impostare i valori che verranno passati ai parametri dei metodi che implementano i
         disturbi.
+
         Args:
             values: una lista con tutti i parametri da impostare.
+
+        Raises:
+            TypeError: se values non è una lista.
+            ValueError: se qualche parametro presente all'interno di values non è corretto o permesso, infatti, non i
+            parametri modificabili all'interno dei metodi che applicano i disturbi sono stati sfruttati. Le scelte che
+            hanno portato a questa decisione sono descritte nella documentazione. Il messaggio a schermo quando verrà
+            sollevata l'eccezione spiega a che tipologia di disturbo si riferisce l'errore.
 
         Returns:
 
@@ -98,3 +116,35 @@ class NoiseData:
             if len(values) != 1:
                 raise ValueError("La lightness deve avere values = [angle].")
         self.__values = values
+
+
+    @property
+    def priority(self):
+        """
+        Questo metodo permette di ottenere il livello di priorità associato a ciascun disturbo.
+        Returns: il livello di priorità del disturbo.
+
+        """
+        return self.__prior
+
+    @priority.setter
+    def priority(self, p: int):
+        """
+        Questo metodo permette di impostare il livello di priorità associato a un disturbo.
+        Args:
+            p: il valore di priorità da impostare.
+
+        Raises:
+            TypeError: se il parametro p non è un intero.
+            ValueError: se la priorità specificata dal parametro p non è maggiore di 0.
+
+        Returns:
+
+        """
+        if isinstance(p, int):
+            if p > 0:
+                self.__prior = p
+            else:
+                raise ValueError("priority deve essere un valore maggiore di 0.")
+        else:
+            raise TypeError("priority deve essere un int.")

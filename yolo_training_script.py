@@ -7,20 +7,26 @@ from datetime import datetime
 
 
 DATASETS = [
-    {"name": "DE25", "data_yaml": "dataset/Distorted/DistEasy_0_25/data.yaml"},
-    {"name": "DE50", "data_yaml": "dataset/Distorted/DistEasy_0_50/data.yaml"},
-    {"name": "DE75", "data_yaml": "dataset/Distorted/DistEasy_0_75/data.yaml"},
-    {"name": "DE1", "data_yaml": "dataset/Distorted/DistEasy_1/data.yaml"},
-    {"name": "DM25", "data_yaml": "dataset/Distorted/DistMed_0_25/data.yaml"},
-    {"name": "DM50", "data_yaml": "dataset/Distorted/DistMed_0_50/data.yaml"},
-    {"name": "DM75", "data_yaml": "dataset/Distorted/DistMed_0_75/data.yaml"},
-    {"name": "DM1", "data_yaml": "dataset/Distorted/DistMed_1/data.yaml"},
-    # {"name": "dataset2", "data.yaml": "dataset/D044/data.yaml"},
+    {"name": "Ground Truth", "data_yaml": "dataset/Distorted/DE0/data.yaml"},
+    {"name": "DE25", "data_yaml": "dataset/Distorted/DE25/data.yaml"},
+    {"name": "DE50", "data_yaml": "dataset/Distorted/DE50/data.yaml"},
+    {"name": "DE75", "data_yaml": "dataset/Distorted/DE75/data.yaml"},
+    {"name": "DE100", "data_yaml": "dataset/Distorted/DE100/data.yaml"},
 
+
+    {"name": "DM25", "data_yaml": "dataset/Distorted/DM25/data.yaml"},
+    {"name": "DM50", "data_yaml": "dataset/Distorted/DM50/data.yaml"},
+    {"name": "DM75", "data_yaml": "dataset/Distorted/DM75/data.yaml"},
+    {"name": "DM100", "data_yaml": "dataset/Distorted/DM100/data.yaml"},
+
+    {"name": "DH25", "data_yaml": "dataset/Distorted/DF25/data.yaml"},
+    {"name": "DH50", "data_yaml": "dataset/Distorted/DF50/data.yaml"},
+    {"name": "DH75", "data_yaml": "dataset/Distorted/DF75/data.yaml"},
+    {"name": "DH100", "data_yaml": "dataset/Distorted/DF100/data.yaml"},
 ]
 
 MODEL_NAME = "yolo11n.pt"
-OUTPUT_DIR = "runs/train"
+OUTPUT_DIR = "runs/train_brain_tumor_2"
 CSV_FILE = "training_results.csv"
 JSON_FILE = "training_results.json"
 
@@ -32,7 +38,23 @@ def train_and_evaluate(dataset):
     data_yaml = dataset["data_yaml"]
 
     print(f"Training model for {dataset_name}...")
-    model.train(data=data_yaml, epochs=100, imgsz=640, project=OUTPUT_DIR, name=dataset_name, device=[0,1,2,3])
+    model.train(data=data_yaml,
+                epochs=80,
+                imgsz=640,
+                project=OUTPUT_DIR,
+                name=dataset_name,
+                cache=True,
+                seed=4242,
+                hsv_h=0.0,
+                hsv_s=0.0,
+                hsv_v=0.0,
+                translate=0.0,
+                scale=0.0,
+                fliplr=0.0,
+                mosaic=0.0,
+                erasing=0.0,
+                auto_augment=None,  
+                device=[0,1,2,3])
 
     print(f"Evaluating model for {dataset_name}...")
     metrics = model.val(data=data_yaml, split="test")

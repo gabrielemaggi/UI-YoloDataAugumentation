@@ -7,7 +7,7 @@ from disturbs.noise import *
 from disturbs.focus import *
 from disturbs.geometric import *
 
-
+from utilities.metrics import *
 import random
 import re
 
@@ -22,11 +22,12 @@ dei disturbi viene eseguita con le funzioni sviluppate.
 
 class Services:
     image_list = []
+    metrics = {"metrics_image": [], "metrics_image_d": []}
     output_path = ""
     input_path = ""
     perc_tot = 1.0
 
-    def __init__(self, image_list: list, output_path: str, perc_tot: float):
+    def __init__(self, image_list: list, output_path: str, perc_tot: float, seed=True):
         """
         Permette la creazione di un oggetto della classe Services.
         Args:
@@ -35,6 +36,9 @@ class Services:
             perc_tot: la percentuale di immagini che dovranno contenere disturbi. Deve essere un numero compreso
             nell'intervallo [0, 1]. Se il numero specificato è compreso nell'intervallo [0, 100] verrà convertito
             nell'intervallo [0, 1].
+
+        Raises:
+            ValueError: se il parametro perc_tot non è un numero compreso tra 0 e 1.
         """
         self.image_list = image_list
 
@@ -47,7 +51,8 @@ class Services:
         else:
             raise ValueError("perc_tot deve essere un numero compreso tra 0.0 e 1.0")
 
-        random.seed(4242) # Per riprodurre risultati
+        if seed:
+            random.seed(4242) # Per riprodurre risultati
 
         self.__init_input_path()
         # self.__copy_yolo_dir()
@@ -57,6 +62,10 @@ class Services:
         Questo metodo permette di caricare in memoria una singola immagine.
         Args:
             input_path: il path di input dell'immagine da caricare.
+
+        Raises:
+            FileNotFoundError: se l'input_path non esiste oppure non contiene immagini.
+            ValueError: se l'immagine trovata nel path non è valida o non leggibile.
 
         Returns: l'immagine caricata in memoria sottoforma di matrice.
 
@@ -79,21 +88,23 @@ class Services:
             raise ValueError(f"Immagine non valida o non leggibile: {image_path}")
         return image
 
-    def __read_label(self, label_path: str) -> str:
+    def __read_label(self, label_path: str) -> list[str]:
         """
         Questo metodo permette di caricare la label di un'immagine.
         Args:
             label_path: il path di input della label da caricare.
 
-        Returns: una stringa contenente la label caricata in memoria.
+        Returns: una lista contenente la/le label caricate in memoria.
 
         """
+
         try:
             with open(label_path, 'r') as f:
                 labels = [line.strip() for line in f if line.strip()]
         except FileNotFoundError:
             print(f"Error: File not found at {label_path}")
             exit()
+
         return labels
 
     def __save_image(self, image: cv2.typing.MatLike, label: Union[str, list], filename_image: str,
@@ -105,6 +116,9 @@ class Services:
             label: la/le label relativa/e all'immagine da salvare.
             filename_image: il nome del file in cui verrà salvata l'immagine.
             filename_label: il nome del/dei file in cui verrò salvata la label.
+
+        Raises:
+            IOError: se si presenta un errore durante il salvataggio dell'immagine.
 
         Returns:
 
@@ -151,7 +165,7 @@ class Services:
         return label_path
 
     def __distorsions(self, noise_data_list: list[NoiseData], image: cv2.typing.MatLike,
-                      label: Union[list[str], str]) -> (cv2.typing.MatLike, Union[list[str], str]):
+                      label: Union[list[str], str], prev=False) -> (cv2.typing.MatLike, Union[list[str], str]):
         """
         Questo metodo permette di applicare le distorsioni definite nel modulo library. Non tutti i parametri dei metodi
         presentati in quel modulo saranno modificabili a causa di scelte implementative meglio descritte nella relazione.
@@ -163,11 +177,19 @@ class Services:
         Returns: l'immagine e la label con i disturbi applicati.
 
         """
+
+        noise_data_list = sorted(noise_data_list, key=lambda n: n.priority)
+
         for noise in noise_data_list:
             if noise.typology == "lightness":
                 meanpoint = (noise.values[0] + noise.values[1]) // 2
+
                 min_v = random.randint(noise.values[0], meanpoint)
                 max_v = random.randint(meanpoint + 1, noise.values[1])
+                if prev:
+                    min_v = noise.values[0]
+                    max_v = noise.values[1]
+
                 image = contrast_correction(image, out_min=min_v, out_max=max_v)
 
             # Blur
@@ -175,10 +197,17 @@ class Services:
                 sigma = random.uniform(0, noise.values[0])
                 while sigma <= 0e-12:
                     sigma = random.uniform(0, noise.values[0])
+
+                if prev:
+                    sigma = noise.values[0]
+
                 image = apply_focus_blur(image, sigma=sigma)
 
             if noise.typology == "motion_blur":
                 ksize = random.randint(0, noise.values[0])
+                if prev:
+                    ksize = noise.values[0]
+
                 print("Motion Blur ks: " + str(ksize))
                 while float(ksize) <= 0e-12:
                     odds = [x for x in range(1, noise.values[0]) if x % 2 != 0]
@@ -193,6 +222,8 @@ class Services:
             if noise.typology == "gaussian":
                 # print("input: ", noise.values[0])
                 std_rand = random.uniform(0, noise.values[0])
+                if prev:
+                    std_rand = noise.values[0]
                 # print(std_rand)
                 while std_rand <= 0e-12:
                     std_rand = random.uniform(0, noise.values[0])
@@ -200,6 +231,9 @@ class Services:
 
             if noise.typology == "salt_pepper":
                 amount = random.uniform(0.0, noise.values[0])
+                if prev:
+                    amount = noise.values[0]
+
                 while amount <= 0e-12:
                     amount = random.uniform(0, noise.values[0])
                 image = add_salt_and_pepper_noise(image, amount=amount)
@@ -207,6 +241,8 @@ class Services:
             # Geometry
             if noise.typology == "geometric":
                 angle = random.uniform(-noise.values[0], noise.values[0])
+                if prev:
+                    angle = noise.values[0]
                 image, label = rotate_image_and_label(image, label, angle=angle)
 
         return image, label
@@ -225,8 +261,12 @@ class Services:
         # print(image_path)
         image = self.__read_file(image_path)
         label = self.__read_label(self.__parse_path(image_path))
-        nimage, nlabel = self.__distorsions(noise_data_list, image, label)
-        return image, nimage, label, nlabel
+        nimage, nlabel = self.__distorsions(noise_data_list, image, label, True)
+
+        metrics_prev = self.log_metric(image, nimage, save = False)
+
+        return image, nimage, label, nlabel, metrics_prev
+
 
     def apply_distortion(self, noise_data_list: list[NoiseData]) -> None:
         """
@@ -247,11 +287,24 @@ class Services:
         # TODO: Parallelizzare
         selected_images = np.random.choice(self.image_list, size=n, replace=False)
 
+
         for image_path in selected_images:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
 
+            if isinstance(label, str):
+                if label == None or label == '':
+                    continue
+            if isinstance(label, list):
+                if len(label) == 0:
+                    continue
+
+            original_image = image.copy()
+
+
             image, label = self.__distorsions(noise_data_list, image, label)
+
+            self.log_metric(original_image, image)
 
             self.__save_image(image, label, os.path.basename(image_path),
                               os.path.basename(self.__parse_path(image_path)))
@@ -262,6 +315,14 @@ class Services:
         for image_path in oimages:
             image = self.__read_file(image_path)
             label = self.__read_label(self.__parse_path(image_path))
+
+            if isinstance(label, str):
+                if label == None or label == '':
+                    continue
+            if isinstance(label, list):
+                if len(label) == 0:
+                    continue
+
             self.__save_image(
                 image,
                 label,
@@ -269,10 +330,51 @@ class Services:
                 os.path.basename(self.__parse_path(image_path))
             )
 
+    def log_metric(self, original_image, distorted_image, save=True):
+        """
+        Questo metodo calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
+
+        Args:
+            original_image: l'immagine senza disturbi.
+            distorted_image: la stessa immagine precedente con i disturbi applicati.
+
+        Returns:
+            un dizionario che contiene le metriche dell'immagine originale e l'immagine a cui sono stati applicati i
+            disturbi.
+        """
+        original_metrics = self.__get_image_metrics(original_image)
+        distorted_metrics = self.__get_image_metrics(distorted_image)
+
+        if save:
+            self.metrics["metrics_image"].append(original_metrics)
+            self.metrics["metrics_image_d"].append(distorted_metrics)
+
+        return {"metrics_image": [original_metrics], "metrics_image_d": [distorted_metrics]}
+
+    def __get_image_metrics(self, image):
+        """
+        Calcola le metriche di distorsione data un immagine
+        Args:
+            image: l'immagine in input.
+        Returns:
+            un dizionario che contiene le metriche che riguardano l'immagine con il rumore.
+        """
+
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+        cont = contrast(gray)
+        blur = focus(gray)
+
+        return {
+            "mean_contrast_std": cont,
+            "blurriness_laplacian_var": blur
+        }
+
     def __copy_yolo_dir(self)  -> None:
         """
         Questo metodo permette di copiare una directory yolo presente nel sistema all'interno dell'output path
         specificato nel costruttore.
+
         Returns:
 
         """
@@ -290,7 +392,7 @@ class Services:
         if os.path.exists(data_yml_path):
             shutil.copy(data_yml_path, self.output_path)
         else:
-            print(f"Warning: 'data.yml' not found in '{self.input_path}'.")
+            print(f"Warning: 'data.yml' non trovato in '{self.input_path}'.")
 
         for dir_name in ['test', 'valid']:
             src_dir = os.path.join(self.input_path, dir_name)
@@ -300,7 +402,7 @@ class Services:
                 shutil.copytree(src_dir, dst_dir)
 
             else:
-                print(f"Warning: '{dir_name}' directory not found in '{self.input_path}'.")
+                print(f"Warning: '{dir_name}' directory non trovata in '{self.input_path}'.")
 
         self.output_path = distorted_dir
 
