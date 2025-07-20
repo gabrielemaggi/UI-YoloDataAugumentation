@@ -21,6 +21,7 @@ dei disturbi viene eseguita con le funzioni sviluppate.
 
 
 class Services:
+
     image_list = []
     metrics = {"metrics_image": [], "metrics_image_d": []}
     output_path = ""
@@ -33,12 +34,12 @@ class Services:
         Args:
             image_list: una lista che contiene tutti i path alle immagini
             output_path: un path in cui verrà creato il nuovo dataset contenente tutte le immagini con i disturbi.
-            perc_tot: la percentuale di immagini che dovranno contenere disturbi. Deve essere un numero compreso
-            nell'intervallo [0, 1]. Se il numero specificato è compreso nell'intervallo [0, 100] verrà convertito
-            nell'intervallo [0, 1].
+            perc_tot: la percentuale di immagini che dovranno contenere disturbi. Deve essere un numero compreso nell'intervallo [0, 1]. Se il numero specificato è compreso nell'intervallo [0, 100] verrà convertito nell'intervallo [0, 1].
 
         Raises:
             ValueError: se il parametro perc_tot non è un numero compreso tra 0 e 1.
+
+        Returns:
         """
         self.image_list = image_list
 
@@ -67,7 +68,8 @@ class Services:
             FileNotFoundError: se l'input_path non esiste oppure non contiene immagini.
             ValueError: se l'immagine trovata nel path non è valida o non leggibile.
 
-        Returns: l'immagine caricata in memoria sottoforma di matrice.
+        Returns:
+            l'immagine caricata in memoria sottoforma di matrice.
 
         """
         if not os.path.exists(input_path):
@@ -94,7 +96,8 @@ class Services:
         Args:
             label_path: il path di input della label da caricare.
 
-        Returns: una lista contenente la/le label caricate in memoria.
+        Returns:
+            una lista contenente la/le label caricate in memoria.
 
         """
 
@@ -157,7 +160,8 @@ class Services:
         Args:
             image_path: il path dell'immagine da cui otterremo il path della label.
 
-        Returns: il path della label nel formato descritto in precedenza.
+        Returns:
+            il path della label nel formato descritto in precedenza.
 
         """
         # Replace 'images/' with 'labels/' and '.jpg' (or other extensions) with '.txt'
@@ -174,7 +178,8 @@ class Services:
             image: l'immagine a cui applicare le distorsioni.
             label: la label dell'immagine, nella rotazione dovrà essere modificata.
 
-        Returns: l'immagine e la label con i disturbi applicati.
+        Returns:
+            l'immagine e la label con i disturbi applicati.
 
         """
 
@@ -251,10 +256,12 @@ class Services:
                                                             cv2.typing.MatLike, Union[list[str], str]):
         """
         Questo metodo permette di applicare i disturbi ad un'immagine caricata in memoria senza andare a salvarla.
+
         Args:
             noise_data_list: una lista che contiene tutti i rumori da applicare all'immagine.
 
-        Returns: nel seguente ordine: l'immagine, la label, l'immagine con i disturbi e la label con i disturbi.
+        Returns:
+           l'immagine con i disturbi e la label con i disturbi.
 
         """
         image_path = np.random.choice(self.image_list, size=1)[0]
@@ -273,7 +280,7 @@ class Services:
         Questo metodo permette di applicare le distorsioni ad una determinata percentuale di immagini presenti nel
         dataset. Inoltre verranno anche salvate all'interno dell'output path specificato nel costruttore.
         Args:
-            noise_data_list:
+            noise_data_list: una lista contenente tutte le distorsioni da applicare all'immagine.
 
         Returns:
 
@@ -335,13 +342,12 @@ class Services:
         Questo metodo calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
 
         Args:
-            save:
+            save: permette di salvare le metriche in un dizionario.
             original_image: l'immagine senza disturbi.
             distorted_image: la stessa immagine precedente con i disturbi applicati.
 
         Returns:
-            un dizionario che contiene le metriche dell'immagine originale e l'immagine a cui sono stati applicati i
-            disturbi.
+            un dizionario che contiene le metriche dell'immagine originale e l'immagine a cui sono stati applicati i disturbi.
         """
         original_metrics = self.__get_image_metrics(original_image)
         distorted_metrics = self.__get_image_metrics(distorted_image)

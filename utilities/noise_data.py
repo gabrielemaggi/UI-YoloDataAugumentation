@@ -17,10 +17,8 @@ class NoiseData:
         """
         Permette la costruzione di un oggetto della classe NoiseData.
         Args:
-            types: una stringa che indica la tipologia del rumore da introdurre, quest'ultimo dovrà essere presente
-            nella noise_list.
-            values: una lista che contiene i valori che possono essere impostati all'interno dei metodi che applicano
-            i disturbi. Sfruttando questa classe non sarà possibile modificare tutti i parametri.
+            types: una stringa che indica la tipologia del rumore da introdurre, quest'ultimo dovrà essere presente nella noise_list.
+            values: una lista che contiene i valori che possono essere impostati all'interno dei metodi che applicano i disturbi. Sfruttando questa classe non sarà possibile modificare tutti i parametri.
             p: un valore intero che indica una priorità.
         """
         self.__types = types
@@ -32,7 +30,9 @@ class NoiseData:
     def typology(self):
         """
         Questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.
-        Returns: stringa con la tipologia del rumore.
+
+        Returns:
+            stringa con la tipologia del rumore.
         """
         return self.__types
 
@@ -61,7 +61,8 @@ class NoiseData:
         """
         Questo metodo permette di ottenere i parametri da impostare all'interno dei metodi che implementano i disturbi.
 
-        Returns: una lista che contiene tutti i valori da impostare.
+        Returns:
+            una lista che contiene tutti i valori da impostare.
 
         """
         return self.__values
@@ -78,10 +79,7 @@ class NoiseData:
 
         Raises:
             TypeError: se values non è una lista.
-            ValueError: se qualche parametro presente all'interno di values non è corretto o permesso, infatti, non i
-            parametri modificabili all'interno dei metodi che applicano i disturbi sono stati sfruttati. Le scelte che
-            hanno portato a questa decisione sono descritte nella documentazione. Il messaggio a schermo quando verrà
-            sollevata l'eccezione spiega a che tipologia di disturbo si riferisce l'errore.
+            ValueError: se qualche parametro presente all'interno di values non è corretto o permesso, infatti, non i parametri modificabili all'interno dei metodi che applicano i disturbi sono stati sfruttati. Le scelte che hanno portato a questa decisione sono descritte nella documentazione. Il messaggio a schermo quando verrà sollevata l'eccezione spiega a che tipologia di disturbo si riferisce l'errore.
 
         Returns:
 
@@ -122,7 +120,9 @@ class NoiseData:
     def priority(self):
         """
         Questo metodo permette di ottenere il livello di priorità associato a ciascun disturbo.
-        Returns: il livello di priorità del disturbo.
+
+        Returns:
+            il livello di priorità del disturbo.
 
         """
         return self.__prior

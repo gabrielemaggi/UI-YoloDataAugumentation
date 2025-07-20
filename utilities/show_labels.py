@@ -9,10 +9,10 @@ def draw_polygon_on_image(img: cv2.typing.MatLike, label: Union[list[str], str])
 
     Parameters:
         img: l'immagine a cui aggiungere la label.
-        label: una label o una lista di label con il seguente formato: (class x_1 y_1 x_2 y_2 ... x_n y_n)
-        da rappresentare nell'immagine.
+        label: una label o una lista di label con il seguente formato: (class x_1 y_1 x_2 y_2 ... x_n y_n) da rappresentare nell'immagine.
 
-    Returns: l'immagine con la/le labels
+    Returns:
+        l'immagine con la/le labels
     """
 
     if img is None:
@@ -68,10 +68,10 @@ def draw_bounding_boxes(img: cv2.typing.MatLike, label: Union[list[str], str]) -
 
     Args:
         img: l'immagine a cui aggiungere la label
-        label: una label o una lista di label con il seguente formato: (class centro_x centro_y height width)
-        da rappresentare nell'immagine.
+        label: una label o una lista di label con il seguente formato: (class centro_x centro_y height width) da rappresentare nell'immagine.
 
-    Returns: l'immagine con la/le label.
+    Returns:
+        l'immagine con la/le label.
     """
     h, w = img.shape[:2]
 
