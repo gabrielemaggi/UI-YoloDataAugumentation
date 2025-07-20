@@ -17,7 +17,8 @@ def apply_motion_blur(image: cv2.typing.MatLike, ksize: int = 15, angle: float =
     Raises:
         ValueError: se la dimensione del kernel non è maggiore di 0 e non è dispari, Il messaggio a schermo chiarirà il motivo.
 
-    Returns: l'immagine a cui è stato applicato il motion blur.
+    Returns:
+        l'immagine a cui è stato applicato il motion blur.
     """
 
     if ksize <= 0:
@@ -49,7 +50,8 @@ def apply_focus_blur(image: cv2.typing.MatLike, blur_kernel: tuple[int, int] = (
     Raises:
         ValueError: se il blur kernel non è bidimensionale o non contiene valori dispari. L'errore può essere causato anche da una sigma negativa. Il messaggio a schermo chiarirà il motivo.
 
-    Returns: una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il focus blur.
+    Returns:
+        una matrice numpy che rappresenta l'immagine a cui è stato aggiunto il focus blur.
     """
 
     if len(blur_kernel) != 2:

@@ -19,7 +19,8 @@ def contrast_correction(img: cv2.typing.MatLike, out_min: int = 100, out_max: in
     Raises:
         ValueError: se image non ha shape bidimensionale o tridimensionale.
 
-    Returns: una matrice numpy che rappresenta l'immagine a cui è stato aggiunta la correzione del contrasto.
+    Returns:
+        una matrice numpy che rappresenta l'immagine a cui è stato aggiunta la correzione del contrasto.
     """
     if len(img.shape) == 2:
         img = img.astype(np.float32)

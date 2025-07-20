@@ -22,7 +22,8 @@ def add_gaussian_noise(image: cv2.typing.MatLike, mean: Union[int, float] = 0,
     Raises:
         ValueError: se la deviazione standard è minore o uguale a zero.
 
-    Returns: l'immagine con il rumore gaussiano.
+    Returns:
+        l'immagine con il rumore gaussiano.
     """
 
     if std_dev <= 0:
@@ -43,9 +44,10 @@ def add_salt_and_pepper_noise(image: cv2.typing.MatLike, amount: float = 0.4) ->
 
     Args:
         image: l'immagine a cui applicare il rumore, sotto forma di matrice.
-        amount: la percentuale di pixel da alterare con rumore Salt & Pepper. Il valore atteso è una percentuale (es. 0.4 = 0.4%).
+        amount: la percentuale di pixel da alterare con rumore Salt & Pepper. Il valore atteso è una percentuale (es. 0.4 = 0.004%).
 
-    Returns: l'immagine con il rumore Salt & Pepper aggiunto.
+    Returns:
+        l'immagine con il rumore Salt & Pepper aggiunto.
     """
 
     amount = amount / 100
