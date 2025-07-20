@@ -4,7 +4,7 @@ import cv2
 from networkx.algorithms.isolate import is_isolate
 
 """
-Description: Modulo per ruotare un'immagine sfruttando openCV2.
+Modulo per ruotare un'immagine sfruttando openCV2.
 """
 
 
@@ -45,7 +45,8 @@ def __rotate_image_and_label_bb(image: cv2.typing.MatLike, labels: Union[list[st
         labels: la/le label da ruotare
         angle: l'angolo di rotazione.
 
-    Returns: l'immagine e la label ruotate.
+    Returns:
+        l'immagine e la label ruotate.
     """
 
     (h, w) = image.shape[:2]
@@ -90,7 +91,8 @@ def __rotate_image_and_label_poly(image: cv2.typing.MatLike, labels: Union[list[
         labels: la/le label da ruotare
         angle: l'angolo di rotazione.
 
-    Returns: l'immagine e la label ruotate.
+    Returns:
+        l'immagine e la label ruotate.
     """
 
     # cerco parametri rotazione
