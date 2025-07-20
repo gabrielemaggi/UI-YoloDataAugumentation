@@ -89,4 +89,4 @@ dei dataset e i successivi parametri in modo corretto.
 
 ## License
 
-For open source projects, say how it is licensed.
+The license is CC BY 4.0
