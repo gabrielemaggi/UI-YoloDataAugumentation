@@ -1,0 +1,178 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="it" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architetture_dati &mdash; Documentazione NoiseDataset 0.1 </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=41f723b1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/translations.js?v=45930005"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Indice" href="genindex.html" />
+    <link rel="search" title="Cerca" href="search.html" />
+    <link rel="next" title="disturbs package" href="disturbs.html" />
+    <link rel="prev" title="DatasetTransformer documentation" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            NoiseDataset
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Cerca documenti" aria-label="Cerca documenti" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu di navigazione">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Architetture_dati</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html">disturbs package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">utilities package</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu navigazione dispositivi mobili" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">NoiseDataset</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Naviga tra le pagine">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Architetture_dati</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/modules.rst.txt" rel="nofollow"> Visualizza sorgente pagina</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="architetture-dati">
+<h1>Architetture_dati<a class="headerlink" href="#architetture-dati" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="disturbs.html">disturbs package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#disturbs-colors-module">disturbs.colors module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#module-disturbs.focus">disturbs.focus module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.focus.apply_focus_blur"><code class="docutils literal notranslate"><span class="pre">apply_focus_blur()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.focus.apply_motion_blur"><code class="docutils literal notranslate"><span class="pre">apply_motion_blur()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#module-disturbs.geometric">disturbs.geometric module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.geometric.rotate_image_and_label"><code class="docutils literal notranslate"><span class="pre">rotate_image_and_label()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#module-disturbs.ligthness">disturbs.ligthness module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.ligthness.contrast_correction"><code class="docutils literal notranslate"><span class="pre">contrast_correction()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#module-disturbs.noise">disturbs.noise module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.noise.add_gaussian_noise"><code class="docutils literal notranslate"><span class="pre">add_gaussian_noise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="disturbs.html#disturbs.noise.add_salt_and_pepper_noise"><code class="docutils literal notranslate"><span class="pre">add_salt_and_pepper_noise()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html#module-disturbs">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="utilities.html">utilities package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html#module-utilities.noise_data">utilities.noise_data module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html#utilities.noise_data.NoiseData"><code class="docutils literal notranslate"><span class="pre">NoiseData</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.noise_data.NoiseData.noise_list"><code class="docutils literal notranslate"><span class="pre">NoiseData.noise_list</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.noise_data.NoiseData.priority"><code class="docutils literal notranslate"><span class="pre">NoiseData.priority</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.noise_data.NoiseData.typology"><code class="docutils literal notranslate"><span class="pre">NoiseData.typology</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.noise_data.NoiseData.values"><code class="docutils literal notranslate"><span class="pre">NoiseData.values</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html#module-utilities.services">utilities.services module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html#utilities.services.Services"><code class="docutils literal notranslate"><span class="pre">Services</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.apply_distortion"><code class="docutils literal notranslate"><span class="pre">Services.apply_distortion()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.image_list"><code class="docutils literal notranslate"><span class="pre">Services.image_list</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.input_path"><code class="docutils literal notranslate"><span class="pre">Services.input_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.log_metric"><code class="docutils literal notranslate"><span class="pre">Services.log_metric()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.make_directory"><code class="docutils literal notranslate"><span class="pre">Services.make_directory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.metrics"><code class="docutils literal notranslate"><span class="pre">Services.metrics</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.output_path"><code class="docutils literal notranslate"><span class="pre">Services.output_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.perc_tot"><code class="docutils literal notranslate"><span class="pre">Services.perc_tot</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="utilities.html#utilities.services.Services.preview"><code class="docutils literal notranslate"><span class="pre">Services.preview()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html#module-utilities.show_labels">utilities.show_labels module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html#utilities.show_labels.draw_bounding_boxes"><code class="docutils literal notranslate"><span class="pre">draw_bounding_boxes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html#utilities.show_labels.draw_polygon_on_image"><code class="docutils literal notranslate"><span class="pre">draw_polygon_on_image()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html#utilities.show_labels.plot_label"><code class="docutils literal notranslate"><span class="pre">plot_label()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html#module-utilities">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Piè di pagina">
+        <a href="index.html" class="btn btn-neutral float-left" title="DatasetTransformer documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Precedente</a>
+        <a href="disturbs.html" class="btn btn-neutral float-right" title="disturbs package" accesskey="n" rel="next">Prossimo <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Gabriele Maggi, Nicolò Molteni.</p>
+  </div>
+
+  Realizzato con <a href="https://www.sphinx-doc.org/">Sphinx</a> usando un
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornito da <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

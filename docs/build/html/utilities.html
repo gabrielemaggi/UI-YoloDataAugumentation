@@ -1,0 +1,320 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="it" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>utilities package &mdash; Documentazione NoiseDataset 0.1 </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=41f723b1"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/translations.js?v=45930005"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Indice" href="genindex.html" />
+    <link rel="search" title="Cerca" href="search.html" />
+    <link rel="prev" title="disturbs package" href="disturbs.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            NoiseDataset
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Cerca documenti" aria-label="Cerca documenti" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu di navigazione">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">Architetture_dati</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="disturbs.html">disturbs package</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">utilities package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#submodules">Submodules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-utilities.noise_data">utilities.noise_data module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#utilities.noise_data.NoiseData"><code class="docutils literal notranslate"><span class="pre">NoiseData</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-utilities.services">utilities.services module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#utilities.services.Services"><code class="docutils literal notranslate"><span class="pre">Services</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-utilities.show_labels">utilities.show_labels module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#utilities.show_labels.draw_bounding_boxes"><code class="docutils literal notranslate"><span class="pre">draw_bounding_boxes()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#utilities.show_labels.draw_polygon_on_image"><code class="docutils literal notranslate"><span class="pre">draw_polygon_on_image()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#utilities.show_labels.plot_label"><code class="docutils literal notranslate"><span class="pre">plot_label()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-utilities">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu navigazione dispositivi mobili" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">NoiseDataset</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Naviga tra le pagine">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">Architetture_dati</a></li>
+      <li class="breadcrumb-item active">utilities package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/utilities.rst.txt" rel="nofollow"> Visualizza sorgente pagina</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="utilities-package">
+<h1>utilities package<a class="headerlink" href="#utilities-package" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-utilities.noise_data">
+<span id="utilities-noise-data-module"></span><h2>utilities.noise_data module<a class="headerlink" href="#module-utilities.noise_data" title="Link to this heading"></a></h2>
+<p>Questa classe permette di creare un oggetto che contiene i disturbi (gaussian, salt_pepper, lightness, focus_blur,
+motion_blur, geometric) da applicare all’immagine e i relativi parametri. In fase di implementazione sono state
+prese alcune scelte che evitano l’impostazione di tutti i parametri visti nel modulo library, per avere maggiori
+informazioni fare riferimento alla relazione.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="utilities.noise_data.NoiseData">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">utilities.noise_data.</span></span><span class="sig-name descname"><span class="pre">NoiseData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">types</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/utilities/noise_data.html#NoiseData"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.noise_data.NoiseData" title="Link to this definition"></a></dt>
+<dd><blockquote>
+<div><p>Basi: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.noise_data.NoiseData.noise_list">
+<span class="sig-name descname"><span class="pre">noise_list</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['gaussian',</span> <span class="pre">'salt_pepper',</span> <span class="pre">'lightness',</span> <span class="pre">'focus_blur',</span> <span class="pre">'motion_blur',</span> <span class="pre">'geometric']</span></em><a class="headerlink" href="#utilities.noise_data.NoiseData.noise_list" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="utilities.noise_data.NoiseData.priority">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">priority</span></span><a class="headerlink" href="#utilities.noise_data.NoiseData.priority" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di ottenere il livello di priorità associato a ciascun disturbo.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Ritorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>il livello di priorità del disturbo.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="utilities.noise_data.NoiseData.typology">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">typology</span></span><a class="headerlink" href="#utilities.noise_data.NoiseData.typology" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di ottenere la lista associata al tipo di rumore da applicare.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Ritorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>stringa con la tipologia del rumore.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="utilities.noise_data.NoiseData.values">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">values</span></span><a class="headerlink" href="#utilities.noise_data.NoiseData.values" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di ottenere i parametri da impostare all’interno dei metodi che implementano i disturbi.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Ritorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>una lista che contiene tutti i valori da impostare.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-utilities.services">
+<span id="utilities-services-module"></span><h2>utilities.services module<a class="headerlink" href="#module-utilities.services" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="utilities.services.Services">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">utilities.services.</span></span><span class="sig-name descname"><span class="pre">Services</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">perc_tot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/utilities/services.html#Services"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.services.Services" title="Link to this definition"></a></dt>
+<dd><blockquote>
+<div><p>Basi: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="utilities.services.Services.apply_distortion">
+<span class="sig-name descname"><span class="pre">apply_distortion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">noise_data_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#utilities.noise_data.NoiseData" title="utilities.noise_data.NoiseData"><span class="pre">NoiseData</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/utilities/services.html#Services.apply_distortion"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.services.Services.apply_distortion" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di applicare le distorsioni ad una determinata percentuale di immagini presenti nel
+dataset. Inoltre verranno anche salvate all’interno dell’output path specificato nel costruttore.
+:param noise_data_list: una lista contenente tutte le distorsioni da applicare all’immagine.</p>
+<p>Returns:</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.services.Services.image_list">
+<span class="sig-name descname"><span class="pre">image_list</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[]</span></em><a class="headerlink" href="#utilities.services.Services.image_list" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.services.Services.input_path">
+<span class="sig-name descname"><span class="pre">input_path</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#utilities.services.Services.input_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="utilities.services.Services.log_metric">
+<span class="sig-name descname"><span class="pre">log_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">original_image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distorted_image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/utilities/services.html#Services.log_metric"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.services.Services.log_metric" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo calcola le metriche dell’immagine prima e dopo l’applicazione delle distorsioni</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parametri<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>save</strong> – permette di salvare le metriche in un dizionario.</p></li>
+<li><p><strong>original_image</strong> – l’immagine senza disturbi.</p></li>
+<li><p><strong>distorted_image</strong> – la stessa immagine precedente con i disturbi applicati.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Ritorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>un dizionario che contiene le metriche dell’immagine originale e l’immagine a cui sono stati applicati i disturbi.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="utilities.services.Services.make_directory">
+<span class="sig-name descname"><span class="pre">make_directory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/utilities/services.html#Services.make_directory"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.services.Services.make_directory" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di invocare il metodo privato __copy_yolo_dir().
+Returns:</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.services.Services.metrics">
+<span class="sig-name descname"><span class="pre">metrics</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'metrics_image':</span> <span class="pre">[],</span> <span class="pre">'metrics_image_d':</span> <span class="pre">[]}</span></em><a class="headerlink" href="#utilities.services.Services.metrics" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.services.Services.output_path">
+<span class="sig-name descname"><span class="pre">output_path</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#utilities.services.Services.output_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="utilities.services.Services.perc_tot">
+<span class="sig-name descname"><span class="pre">perc_tot</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#utilities.services.Services.perc_tot" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="utilities.services.Services.preview">
+<span class="sig-name descname"><span class="pre">preview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">noise_data_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#utilities.noise_data.NoiseData" title="utilities.noise_data.NoiseData"><span class="pre">NoiseData</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/utilities/services.html#Services.preview"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.services.Services.preview" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di applicare i disturbi ad un’immagine caricata in memoria senza andare a salvarla.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parametri<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>noise_data_list</strong> – una lista che contiene tutti i rumori da applicare all’immagine.</p>
+</dd>
+<dt class="field-even">Ritorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>l’immagine con i disturbi e la label con i disturbi.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-utilities.show_labels">
+<span id="utilities-show-labels-module"></span><h2>utilities.show_labels module<a class="headerlink" href="#module-utilities.show_labels" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="utilities.show_labels.draw_bounding_boxes">
+<span class="sig-prename descclassname"><span class="pre">utilities.show_labels.</span></span><span class="sig-name descname"><span class="pre">draw_bounding_boxes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/utilities/show_labels.html#draw_bounding_boxes"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.show_labels.draw_bounding_boxes" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di disegnare le label quadrate o rettangolari all’interno dell’immagine. La label deve essere
+contenuta in un file testuale nel seguente formato: (class centro_x centro_y height width) ciascuna
+coordinata deve essere normalizzata [0, 1].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parametri<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img</strong> – l’immagine a cui aggiungere la label</p></li>
+<li><p><strong>label</strong> – una label o una lista di label con il seguente formato: (class centro_x centro_y height width) da rappresentare nell’immagine.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Ritorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>l’immagine con la/le label.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="utilities.show_labels.draw_polygon_on_image">
+<span class="sig-prename descclassname"><span class="pre">utilities.show_labels.</span></span><span class="sig-name descname"><span class="pre">draw_polygon_on_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/utilities/show_labels.html#draw_polygon_on_image"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.show_labels.draw_polygon_on_image" title="Link to this definition"></a></dt>
+<dd><p>Questo metodo permette di disegnare il poligono che identifica un oggetto all’interno di un’immagine.
+La label deve essere nel seguente formato: (class x_1 y_1 x_2 y_2 … x_n y_n), ciascuna
+coordinata deve essere normalizzata [0, 1].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parametri<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img</strong> – l’immagine a cui aggiungere la label.</p></li>
+<li><p><strong>label</strong> – una label o una lista di label con il seguente formato: (class x_1 y_1 x_2 y_2 … x_n y_n) da rappresentare nell’immagine.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Ritorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>l’immagine con la/le labels</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="utilities.show_labels.plot_label">
+<span class="sig-prename descclassname"><span class="pre">utilities.show_labels.</span></span><span class="sig-name descname"><span class="pre">plot_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Mat</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/utilities/show_labels.html#plot_label"><span class="viewcode-link"><span class="pre">[sorgente]</span></span></a><a class="headerlink" href="#utilities.show_labels.plot_label" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-utilities">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-utilities" title="Link to this heading"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Piè di pagina">
+        <a href="disturbs.html" class="btn btn-neutral float-left" title="disturbs package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Precedente</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Gabriele Maggi, Nicolò Molteni.</p>
+  </div>
+
+  Realizzato con <a href="https://www.sphinx-doc.org/">Sphinx</a> usando un
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornito da <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

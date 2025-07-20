@@ -1,0 +1,53 @@
+library.disturbs package
+========================
+
+Submodules
+----------
+
+library.disturbs.colors module
+------------------------------
+
+.. automodule:: library.disturbs.colors
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+library.disturbs.focus module
+-----------------------------
+
+.. automodule:: library.disturbs.focus
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+library.disturbs.geometric module
+---------------------------------
+
+.. automodule:: library.disturbs.geometric
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+library.disturbs.ligthness module
+---------------------------------
+
+.. automodule:: library.disturbs.ligthness
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+library.disturbs.noise module
+-----------------------------
+
+.. automodule:: library.disturbs.noise
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: library.disturbs
+   :members:
+   :show-inheritance:
+   :undoc-members:

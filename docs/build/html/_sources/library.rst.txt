@@ -1,0 +1,18 @@
+library package
+===============
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   modules
+
+Module contents
+---------------
+
+.. automodule:: library
+   :members:
+   :show-inheritance:
+   :undoc-members:

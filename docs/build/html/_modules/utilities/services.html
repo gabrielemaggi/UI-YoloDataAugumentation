@@ -1,0 +1,554 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="it" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>utilities.services &mdash; Documentazione NoiseDataset 0.1 </title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=41f723b1"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/translations.js?v=45930005"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Indice" href="../../genindex.html" />
+    <link rel="search" title="Cerca" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            NoiseDataset
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Cerca documenti" aria-label="Cerca documenti" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu di navigazione">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">Architetture_dati</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu navigazione dispositivi mobili" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">NoiseDataset</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Naviga tra le pagine">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Codice del modulo</a></li>
+      <li class="breadcrumb-item active">utilities.services</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Codice sorgente per utilities.services</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">glob</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">disturbs.ligthness</span><span class="w"> </span><span class="kn">import</span> <span class="n">contrast_correction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">disturbs.noise</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">disturbs.focus</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">disturbs.geometric</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utilities.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utilities.noise_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoiseData</span>
+
+<span class="sd">&quot;&quot;&quot; </span>
+<span class="sd">Questa classe implementa tutte le funzionalità per caricare immagini e label, aggiungere il disturbo alle immagini e </span>
+<span class="sd">andare a creare un dataset compatibile con yolo. Il caricamento delle immagini sfrutta OpenCV2 mentre la creazione </span>
+<span class="sd">dei disturbi viene eseguita con le funzioni sviluppate. </span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+
+<div class="viewcode-block" id="Services">
+<a class="viewcode-back" href="../../utilities.html#utilities.services.Services">[documenti]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Services</span><span class="p">:</span>
+
+    <span class="n">image_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;metrics_image&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;metrics_image_d&quot;</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="n">output_path</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">input_path</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">perc_tot</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">perc_tot</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Permette la creazione di un oggetto della classe Services.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            image_list: una lista che contiene tutti i path alle immagini</span>
+<span class="sd">            output_path: un path in cui verrà creato il nuovo dataset contenente tutte le immagini con i disturbi.</span>
+<span class="sd">            perc_tot: la percentuale di immagini che dovranno contenere disturbi. Deve essere un numero compreso nell&#39;intervallo [0, 1]. Se il numero specificato è compreso nell&#39;intervallo [0, 100] verrà convertito nell&#39;intervallo [0, 1].</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: se il parametro perc_tot non è un numero compreso tra 0 e 1.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">image_list</span> <span class="o">=</span> <span class="n">image_list</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span>
+
+        <span class="k">if</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">perc_tot</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">perc_tot</span> <span class="o">=</span> <span class="n">perc_tot</span>
+        <span class="k">elif</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">perc_tot</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">perc_tot</span> <span class="o">=</span> <span class="n">perc_tot</span> <span class="o">/</span> <span class="mi">100</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;perc_tot deve essere un numero compreso tra 0.0 e 1.0&quot;</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">seed</span><span class="p">:</span>
+            <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">4242</span><span class="p">)</span> <span class="c1"># Per riprodurre risultati</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">__init_input_path</span><span class="p">()</span>
+        <span class="c1"># self.__copy_yolo_dir()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__read_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di caricare in memoria una singola immagine.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            input_path: il path di input dell&#39;immagine da caricare.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            FileNotFoundError: se l&#39;input_path non esiste oppure non contiene immagini.</span>
+<span class="sd">            ValueError: se l&#39;immagine trovata nel path non è valida o non leggibile.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            l&#39;immagine caricata in memoria sottoforma di matrice.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">input_path</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Path &#39;</span><span class="si">{</span><span class="n">input_path</span><span class="si">}</span><span class="s2">&#39; non esistente.&quot;</span><span class="p">)</span>
+
+        <span class="c1"># image_extensions = (&quot;*.jpg&quot;, &quot;*.jpeg&quot;, &quot;*.png&quot;, &quot;*.bmp&quot;)</span>
+        <span class="n">image_files</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># for ext in image_extensions:</span>
+        <span class="n">image_files</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">glob</span><span class="p">(</span><span class="n">input_path</span><span class="p">))</span>  <span class="c1"># os.path.join(input_path, ext)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">image_files</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">&quot;Nessuna immagine trovata nella cartella.&quot;</span><span class="p">)</span>
+        <span class="n">image_path</span> <span class="o">=</span> <span class="n">image_files</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">image_path</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Immagine non valida o non leggibile: </span><span class="si">{</span><span class="n">image_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">image</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__read_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di caricare la label di un&#39;immagine.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            label_path: il path di input della label da caricare.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            una lista contenente la/le label caricate in memoria.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">label_path</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error: File not found at </span><span class="si">{</span><span class="n">label_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">exit</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">labels</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__save_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">],</span> <span class="n">filename_image</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                     <span class="n">filename_label</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di salvare un immagine e la relativa/e label nelle directory specificate.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            image: l&#39;immagine da salvare.</span>
+<span class="sd">            label: la/le label relativa/e all&#39;immagine da salvare.</span>
+<span class="sd">            filename_image: il nome del file in cui verrà salvata l&#39;immagine.</span>
+<span class="sd">            filename_label: il nome del/dei file in cui verrò salvata la label.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            IOError: se si presenta un errore durante il salvataggio dell&#39;immagine.</span>
+
+<span class="sd">        Returns:</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">)</span>
+
+        <span class="n">IMAGE_DIR</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">+</span> <span class="s2">&quot;images/&quot;</span>
+        <span class="n">LABEL_DIR</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">+</span> <span class="s2">&quot;labels/&quot;</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">IMAGE_DIR</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">IMAGE_DIR</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">LABEL_DIR</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">LABEL_DIR</span><span class="p">)</span>
+
+        <span class="n">out_img_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">IMAGE_DIR</span><span class="p">,</span> <span class="n">filename_image</span><span class="p">)</span>
+        <span class="n">success</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">out_img_path</span><span class="p">,</span> <span class="n">image</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">success</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Errore durante il salvataggio dell&#39;immagine in: </span><span class="si">{</span><span class="n">out_img_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="n">out_label_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">LABEL_DIR</span><span class="p">,</span> <span class="n">filename_label</span><span class="p">)</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">out_label_path</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">str</span><span class="p">)):</span>
+                <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
+                <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">label</span><span class="p">:</span>
+                    <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">l</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="c1"># return out_img_path, out_label_path</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__parse_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di ricostruire il path della label partendo da quello dell&#39;immagine. Si suppone che le</span>
+<span class="sd">        immagini siano salvate in ./dataset/test/images/nome_immagine.jpg e che le labels siano salvate in un path del</span>
+<span class="sd">        tipo: ./dataset/test/labels/nome_immagine.txt</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            image_path: il path dell&#39;immagine da cui otterremo il path della label.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            il path della label nel formato descritto in precedenza.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Replace &#39;images/&#39; with &#39;labels/&#39; and &#39;.jpg&#39; (or other extensions) with &#39;.txt&#39;</span>
+        <span class="n">label_path</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;/images/(.*)\.(jpg|jpeg|png)$&#39;</span><span class="p">,</span> <span class="sa">r</span><span class="s1">&#39;/labels/\1.txt&#39;</span><span class="p">,</span> <span class="n">image_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">label_path</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__distorsions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">noise_data_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">NoiseData</span><span class="p">],</span> <span class="n">image</span><span class="p">:</span> <span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">,</span>
+                      <span class="n">label</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">],</span> <span class="n">prev</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di applicare le distorsioni definite nel modulo library. Non tutti i parametri dei metodi</span>
+<span class="sd">        presentati in quel modulo saranno modificabili a causa di scelte implementative meglio descritte nella relazione.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            noise_data_list: una lista che contiene tutte le distorsioni da applicare.</span>
+<span class="sd">            image: l&#39;immagine a cui applicare le distorsioni.</span>
+<span class="sd">            label: la label dell&#39;immagine, nella rotazione dovrà essere modificata.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            l&#39;immagine e la label con i disturbi applicati.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="n">noise_data_list</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">noise_data_list</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">noise</span> <span class="ow">in</span> <span class="n">noise_data_list</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;lightness&quot;</span><span class="p">:</span>
+                <span class="n">meanpoint</span> <span class="o">=</span> <span class="p">(</span><span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">//</span> <span class="mi">2</span>
+
+                <span class="n">min_v</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">meanpoint</span><span class="p">)</span>
+                <span class="n">max_v</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">meanpoint</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">min_v</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">max_v</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+                <span class="n">image</span> <span class="o">=</span> <span class="n">contrast_correction</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">out_min</span><span class="o">=</span><span class="n">min_v</span><span class="p">,</span> <span class="n">out_max</span><span class="o">=</span><span class="n">max_v</span><span class="p">)</span>
+
+            <span class="c1"># Blur</span>
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;focus_blur&quot;</span><span class="p">:</span>
+                <span class="n">sigma</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">while</span> <span class="n">sigma</span> <span class="o">&lt;=</span> <span class="mf">0e-12</span><span class="p">:</span>
+                    <span class="n">sigma</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">sigma</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+                <span class="n">image</span> <span class="o">=</span> <span class="n">apply_focus_blur</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="n">sigma</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;motion_blur&quot;</span><span class="p">:</span>
+                <span class="n">ksize</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">ksize</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Motion Blur ks: &quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">ksize</span><span class="p">))</span>
+                <span class="k">while</span> <span class="nb">float</span><span class="p">(</span><span class="n">ksize</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">0e-12</span><span class="p">:</span>
+                    <span class="n">odds</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+                    <span class="n">ksize</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">odds</span><span class="p">)</span>
+                    <span class="c1"># ksize = random.randint(1, noise.values[0])</span>
+                <span class="n">angle</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">360</span><span class="p">,</span> <span class="mi">360</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">ksize</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">ksize</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">image</span> <span class="o">=</span> <span class="n">apply_motion_blur</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ksize</span><span class="o">=</span><span class="n">ksize</span><span class="p">,</span> <span class="n">angle</span><span class="o">=</span><span class="n">angle</span><span class="p">)</span>
+
+            <span class="c1"># Noise</span>
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;gaussian&quot;</span><span class="p">:</span>
+                <span class="c1"># print(&quot;input: &quot;, noise.values[0])</span>
+                <span class="n">std_rand</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">std_rand</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="c1"># print(std_rand)</span>
+                <span class="k">while</span> <span class="n">std_rand</span> <span class="o">&lt;=</span> <span class="mf">0e-12</span><span class="p">:</span>
+                    <span class="n">std_rand</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="n">image</span> <span class="o">=</span> <span class="n">add_gaussian_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">std_dev</span><span class="o">=</span><span class="n">std_rand</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;salt_pepper&quot;</span><span class="p">:</span>
+                <span class="n">amount</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">amount</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+                <span class="k">while</span> <span class="n">amount</span> <span class="o">&lt;=</span> <span class="mf">0e-12</span><span class="p">:</span>
+                    <span class="n">amount</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="n">image</span> <span class="o">=</span> <span class="n">add_salt_and_pepper_noise</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">amount</span><span class="o">=</span><span class="n">amount</span><span class="p">)</span>
+
+            <span class="c1"># Geometry</span>
+            <span class="k">if</span> <span class="n">noise</span><span class="o">.</span><span class="n">typology</span> <span class="o">==</span> <span class="s2">&quot;geometric&quot;</span><span class="p">:</span>
+                <span class="n">angle</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">prev</span><span class="p">:</span>
+                    <span class="n">angle</span> <span class="o">=</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">image</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">rotate_image_and_label</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">angle</span><span class="o">=</span><span class="n">angle</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">image</span><span class="p">,</span> <span class="n">label</span>
+
+<div class="viewcode-block" id="Services.preview">
+<a class="viewcode-back" href="../../utilities.html#utilities.services.Services.preview">[documenti]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">noise_data_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">NoiseData</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">],</span>
+                                                            <span class="n">cv2</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">MatLike</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di applicare i disturbi ad un&#39;immagine caricata in memoria senza andare a salvarla.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            noise_data_list: una lista che contiene tutti i rumori da applicare all&#39;immagine.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">           l&#39;immagine con i disturbi e la label con i disturbi.</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">image_path</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="c1"># print(image_path)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_file</span><span class="p">(</span><span class="n">image_path</span><span class="p">)</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_label</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__parse_path</span><span class="p">(</span><span class="n">image_path</span><span class="p">))</span>
+        <span class="n">nimage</span><span class="p">,</span> <span class="n">nlabel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__distorsions</span><span class="p">(</span><span class="n">noise_data_list</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+        <span class="n">metrics_prev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_metric</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">nimage</span><span class="p">,</span> <span class="n">save</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">image</span><span class="p">,</span> <span class="n">nimage</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">nlabel</span><span class="p">,</span> <span class="n">metrics_prev</span></div>
+
+
+
+<div class="viewcode-block" id="Services.apply_distortion">
+<a class="viewcode-back" href="../../utilities.html#utilities.services.Services.apply_distortion">[documenti]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">apply_distortion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">noise_data_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">NoiseData</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di applicare le distorsioni ad una determinata percentuale di immagini presenti nel</span>
+<span class="sd">        dataset. Inoltre verranno anche salvate all&#39;interno dell&#39;output path specificato nel costruttore.</span>
+<span class="sd">        Args:</span>
+<span class="sd">            noise_data_list: una lista contenente tutte le distorsioni da applicare all&#39;immagine.</span>
+
+<span class="sd">        Returns:</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">noise_data_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">noise_data_list</span><span class="p">,</span> <span class="n">NoiseData</span><span class="p">)):</span>
+            <span class="k">return</span>
+
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">perc_tot</span><span class="p">)</span>
+        <span class="c1"># TODO: Parallelizzare</span>
+        <span class="n">selected_images</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+
+        <span class="k">for</span> <span class="n">image_path</span> <span class="ow">in</span> <span class="n">selected_images</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_file</span><span class="p">(</span><span class="n">image_path</span><span class="p">)</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_label</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__parse_path</span><span class="p">(</span><span class="n">image_path</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">label</span> <span class="o">==</span> <span class="s1">&#39;&#39;</span><span class="p">:</span>
+                    <span class="k">continue</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+            <span class="n">original_image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+
+            <span class="n">image</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__distorsions</span><span class="p">(</span><span class="n">noise_data_list</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+
+            <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_metric</span><span class="p">(</span><span class="n">original_image</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">__save_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">image_path</span><span class="p">),</span>
+                              <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__parse_path</span><span class="p">(</span><span class="n">image_path</span><span class="p">)))</span>
+
+        <span class="n">selected_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">selected_images</span><span class="p">)</span>
+        <span class="n">oimages</span> <span class="o">=</span> <span class="p">[</span><span class="n">img</span> <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_list</span> <span class="k">if</span> <span class="n">img</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">selected_set</span><span class="p">]</span>
+
+        <span class="k">for</span> <span class="n">image_path</span> <span class="ow">in</span> <span class="n">oimages</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_file</span><span class="p">(</span><span class="n">image_path</span><span class="p">)</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__read_label</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__parse_path</span><span class="p">(</span><span class="n">image_path</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">label</span> <span class="o">==</span> <span class="s1">&#39;&#39;</span><span class="p">:</span>
+                    <span class="k">continue</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">__save_image</span><span class="p">(</span>
+                <span class="n">image</span><span class="p">,</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">image_path</span><span class="p">),</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__parse_path</span><span class="p">(</span><span class="n">image_path</span><span class="p">))</span>
+            <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Services.log_metric">
+<a class="viewcode-back" href="../../utilities.html#utilities.services.Services.log_metric">[documenti]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_metric</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">original_image</span><span class="p">,</span> <span class="n">distorted_image</span><span class="p">,</span> <span class="n">save</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo calcola le metriche dell&#39;immagine prima e dopo l&#39;applicazione delle distorsioni</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            save: permette di salvare le metriche in un dizionario.</span>
+<span class="sd">            original_image: l&#39;immagine senza disturbi.</span>
+<span class="sd">            distorted_image: la stessa immagine precedente con i disturbi applicati.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            un dizionario che contiene le metriche dell&#39;immagine originale e l&#39;immagine a cui sono stati applicati i disturbi.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">original_metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__get_image_metrics</span><span class="p">(</span><span class="n">original_image</span><span class="p">)</span>
+        <span class="n">distorted_metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__get_image_metrics</span><span class="p">(</span><span class="n">distorted_image</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">save</span><span class="p">:</span>
+            <span class="c1"># print(&quot;saving metrics&quot;)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">&quot;metrics_image&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">original_metrics</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">&quot;metrics_image_d&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">distorted_metrics</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;metrics_image&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">original_metrics</span><span class="p">],</span> <span class="s2">&quot;metrics_image_d&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">distorted_metrics</span><span class="p">]}</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__get_image_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Calcola le metriche di distorsione data un immagine</span>
+<span class="sd">        Args:</span>
+<span class="sd">            image: l&#39;immagine in input.</span>
+<span class="sd">        Returns:</span>
+<span class="sd">            un dizionario che contiene le metriche che riguardano l&#39;immagine con il rumore.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="n">gray</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2GRAY</span><span class="p">)</span>
+
+        <span class="n">cont</span> <span class="o">=</span> <span class="n">contrast</span><span class="p">(</span><span class="n">gray</span><span class="p">)</span>
+        <span class="n">blur</span> <span class="o">=</span> <span class="n">focus</span><span class="p">(</span><span class="n">gray</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">&quot;mean_contrast_std&quot;</span><span class="p">:</span> <span class="n">cont</span><span class="p">,</span>
+            <span class="s2">&quot;blurriness_laplacian_var&quot;</span><span class="p">:</span> <span class="n">blur</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__copy_yolo_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>  <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di copiare una directory yolo presente nel sistema all&#39;interno dell&#39;output path</span>
+<span class="sd">        specificato nel costruttore.</span>
+
+<span class="sd">        Returns:</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">)</span>
+
+        <span class="n">distorted_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">,</span> <span class="s1">&#39;train/&#39;</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">dir_name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;train&#39;</span><span class="p">]:</span>
+            <span class="n">dir_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">,</span> <span class="n">dir_name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">dir_path</span><span class="p">):</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dir_path</span><span class="p">)</span>
+
+        <span class="n">data_yml_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_path</span><span class="p">,</span> <span class="s1">&#39;data.yaml&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">data_yml_path</span><span class="p">):</span>
+            <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data_yml_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: &#39;data.yml&#39; non trovato in &#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">input_path</span><span class="si">}</span><span class="s2">&#39;.&quot;</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">dir_name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;test&#39;</span><span class="p">,</span> <span class="s1">&#39;valid&#39;</span><span class="p">]:</span>
+            <span class="n">src_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_path</span><span class="p">,</span> <span class="n">dir_name</span><span class="p">)</span>
+            <span class="n">dst_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span><span class="p">,</span> <span class="n">dir_name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">src_dir</span><span class="p">):</span>
+
+                <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">src_dir</span><span class="p">,</span> <span class="n">dst_dir</span><span class="p">)</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: &#39;</span><span class="si">{</span><span class="n">dir_name</span><span class="si">}</span><span class="s2">&#39; directory non trovata in &#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">input_path</span><span class="si">}</span><span class="s2">&#39;.&quot;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">=</span> <span class="n">distorted_dir</span>
+
+<div class="viewcode-block" id="Services.make_directory">
+<a class="viewcode-back" href="../../utilities.html#utilities.services.Services.make_directory">[documenti]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">make_directory</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di invocare il metodo privato __copy_yolo_dir().</span>
+<span class="sd">        Returns:</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__copy_yolo_dir</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__init_input_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1">#TODO</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Questo metodo permette di inizializzare l&#39;input path sfruttando la prima immagine presente all&#39;interno di image_list.</span>
+<span class="sd">        Returns:</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">&quot;image_list non contiene alcun path perché è vuota.&quot;</span><span class="p">)</span>
+
+        <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_list</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">url</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">input_path</span> <span class="o">=</span> <span class="s1">&#39;/&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">-</span> <span class="mi">3</span><span class="p">])</span> <span class="o">+</span> <span class="s1">&#39;/&#39;</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Gabriele Maggi, Nicolò Molteni.</p>
+  </div>
+
+  Realizzato con <a href="https://www.sphinx-doc.org/">Sphinx</a> usando un
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornito da <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
