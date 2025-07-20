@@ -7,8 +7,6 @@ from utilities.services import Services
 import pandas as pd
 from utilities.show_labels import *
 
-from utilities.show_labels import plot_label
-
 
 # decorator che permette di aprire una nuova finestra
 # di dialogo per inserire il path di output del dataset
@@ -59,6 +57,7 @@ def folder_selector():
 
 
 def display_metrics(metrics, placeholder):
+        print(metrics)
         if not metrics["metrics_image"] or not metrics["metrics_image_d"]:
             placeholder.warning("Nessuna metrica disponibile.")
             return
@@ -176,7 +175,7 @@ with sx_container:
     if preview_button:
         # print(st.session_state.noise_data_list)
         generate_noisy_image(st.session_state.noise_data_list, original_image, processed_image, preview_met)
-        st.balloons()
+        # st.balloons()
         # dopo aver premuto il pulsante viene generato un
         # messaggio di success che avverte l'utente della
         # corretta esecuzione.
@@ -363,7 +362,7 @@ with st.sidebar:
                     st.error("Non hai i permessi di scrittura nella cartella di output", icon="❌")
                     valid = False
 
-            print(len(st.session_state.input))
+            #print(len(st.session_state.input))
 
             if len(st.session_state.input) == 0:
                 st.error("Specificare il path della cartella di input")
@@ -378,7 +377,7 @@ with st.sidebar:
                 st.session_state.output_path = output_path
                 st.success("Creazione dataset!", icon="⚠️")
                 # st.code(f"Input: {st.session_state.input}\nOutput: {st.session_state.output_path}")
-                print("Avvio")
+                #print("Avvio")
 
                 s = Services(st.session_state.input, st.session_state.output_path, st.session_state.perc_tot / 100)
 
@@ -408,7 +407,7 @@ with st.sidebar:
                             #TODO eliminare la directory appena creata
 
 
-                print("Terminato")
+                #print("Terminato")
 
         # if st.button("Seleziona"):
         #   folder_selector()

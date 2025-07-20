@@ -304,7 +304,7 @@ class Services:
 
             image, label = self.__distorsions(noise_data_list, image, label)
 
-            self.log_metric(original_image, image)
+            _ = self.log_metric(original_image, image, True)
 
             self.__save_image(image, label, os.path.basename(image_path),
                               os.path.basename(self.__parse_path(image_path)))
@@ -335,6 +335,7 @@ class Services:
         Questo metodo calcola le metriche dell'immagine prima e dopo l'applicazione delle distorsioni
 
         Args:
+            save:
             original_image: l'immagine senza disturbi.
             distorted_image: la stessa immagine precedente con i disturbi applicati.
 
@@ -346,6 +347,7 @@ class Services:
         distorted_metrics = self.__get_image_metrics(distorted_image)
 
         if save:
+            # print("saving metrics")
             self.metrics["metrics_image"].append(original_metrics)
             self.metrics["metrics_image_d"].append(distorted_metrics)
 

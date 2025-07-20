@@ -5,7 +5,7 @@ import numpy as np
 from numpy import floating
 
 
-def focus(image: cv2.typing.MatLike) -> float:
+def focus(image) -> float:
     """
     Calcola la nitidezza dell'immagine.
     
@@ -18,7 +18,7 @@ def focus(image: cv2.typing.MatLike) -> float:
     return cv2.Laplacian(image, cv2.CV_64F).var()
 
 
-def contrast(image: cv2.typing.MatLike, window_size: Tuple[int, int]=(32, 32), stride: Tuple[int, int]=(16, 16)) -> floating:
+def contrast(image, window_size: Tuple[int, int]=(32, 32), stride: Tuple[int, int]=(16, 16)) -> floating:
     """
     Stima il contrasto con una sliding window e la sua deviazione standard.
 
