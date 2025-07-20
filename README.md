@@ -12,9 +12,11 @@ immagini (object detection) basato su YOLOv11n. Include:
 
 ## Documentazione
 
-Una descrizione dettagliata del progetto è visualizzabile all'interno della cartella ```docs```, sempre all'interno di
+Una descrizione dettagliata del progetto è visualizzabile all'interno della documentazione [Doc](https://ui-yolo-dataset-58cc6e.gitlab.io/) 
+oppure si può trovare all'interno della cartella ```docs```, sempre all'interno di
 quest'ultima nella directory ```docs/build/html``` è presente un file ```index.html``` che permette di visualizzare tutta la
 documentazione relativa al codice.
+
 
 ## Autori
 
