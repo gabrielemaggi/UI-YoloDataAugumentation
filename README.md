@@ -36,11 +36,8 @@ A.A. 2024-2025
 Dopo aver creato una directory spostarsi al suo interno per clonare la repository.
 
 ```bash
-
 cd existing_repo
-git remote add origin https://gitlab.com/g.maggi24/ui-yolo-dataset.git
-git branch -M main
-git push -uf origin main
+git clone https://gitlab.com/g.maggi24/ui-yolo-dataset.git
 ```
 
 ### 2. Setup del virtual environmnet

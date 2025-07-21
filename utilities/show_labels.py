@@ -103,24 +103,3 @@ def plot_label(img: cv2.typing.MatLike, label: Union[list[str], str]) -> cv2.typ
         return draw_bounding_boxes(img, label)
     else:
         return draw_polygon_on_image(img, label)
-
-
-# Example usage with placeholder paths
-if __name__ == "__main__":
-    image_path = "../dataset/BrainTumor/BrainTumorYolov11/test/images/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.jpg"
-    label_path = "../dataset/BrainTumor/BrainTumorYolov11/test/labels/10_jpg.rf.efaf1af26de11dabdda3214f4457c931.txt"
-
-    image = cv2.imread(image_path)
-    try:
-        with open(label_path, 'r') as f:
-            labels = [line.strip() for line in f if line.strip()]
-    except FileNotFoundError:
-        print(f"Error: File not found at {label_path}")
-        exit()
-
-    rotated_image, rotated_label = rotate_image_and_label(image, labels, 50)
-
-    bb = draw_polygon_on_image(rotated_image, rotated_label)
-    #bb = plot_bounding_boxes(rotated_image, rotated_label)
-    cv2.imshow("Centro di gravita", bb)
-    cv2.waitKey(0)
